@@ -168,6 +168,14 @@
     if (cur > 0) show(cur - 1, "back");
   };
 
+  // n ページ目の、最初の k 個の段階表示まで出した状態にする
+  const goTo = (n, k) => {
+    show(n);
+    frags(slides[cur]).forEach((f, i) => f.classList.toggle("on", i < k));
+    syncFrag(slides[cur]);
+    notify();
+  };
+
   // ---- 発表者ビュー：本体からは今の位置を知らせ、発表者ビューからの操作を受ける ----
   let presWin = window.opener;  // ポップアップの窓なら、開いた元のタブ（＝発表者ビュー）
   function notify() {
@@ -194,7 +202,7 @@
       else if (m.type === "cmd") {
         if (m.action === "next") next();
         else if (m.action === "prev") prev();
-        else if (m.action === "go") show(m.n);
+        else if (m.action === "go") goTo(m.n, m.k || 0);
       }
     });
     // 発表者ビューの読み込みを待って、何度か位置を知らせる（BroadcastChannel が届かない file:// 用）
@@ -263,8 +271,11 @@
 
   const start = parseInt(location.hash.slice(1), 10);
   fit();
+  const startIdx = Number.isFinite(start) ? start - 1 : 0;
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
-    show(Number.isFinite(start) ? start - 1 : 0);
+    // フォントが揃ったら見出しの大きさを測り直す。待つ間に先へ進んでいたら、そのページのまま
+    if (cur === Math.max(0, Math.min(slides.length - 1, startIdx))) show(cur);
+    else slides[cur].querySelectorAll("[data-fit]").forEach(fitText);
     embedApply();  // 小窓では、フォント待ちの間に親から言われた位置に戻す
   });
   show(Number.isFinite(start) ? start - 1 : 0);
@@ -369,8 +380,21 @@
     const resetElapsed = () => { startedAt = Date.now(); tickClock(); };
     $(".pv-reset").addEventListener("click", resetElapsed);
 
-    // 操作は本体に頼む。本体が動いたら state が返ってきて、こちらも描き直す
-    const command = (action, n) => post({ type: "cmd", action, n }, target);
+    // 操作は本体に頼む。本体が動いたら state が返ってきて、こちらも描き直す。
+    //   「次へ」ではなく行き先（ページと段階）を送る。同じスライドを別のタブでも開いていると
+    //   どのタブも命令を受けるので、相対の「次へ」だとタブごとに位置がずれていくため。
+    const fragCount = (n) => slides[n].querySelectorAll(".frag").length;
+    const goTo = (n, k) => post({ type: "cmd", action: "go", n, k }, target);
+    const goNext = () => {
+      const { cur: n, frag: k } = state;
+      if (k < fragCount(n)) goTo(n, k + 1);
+      else if (n < total - 1) goTo(n + 1, 0);
+    };
+    const goPrev = () => {
+      const { cur: n, frag: k } = state;
+      if (k > 0) goTo(n, k - 1);
+      else if (n > 0) goTo(n - 1, fragCount(n - 1));
+    };
     const openAudience = () => {
       const u = new URL(location.href);
       u.searchParams.delete("presenter");
@@ -380,10 +404,10 @@
     addEventListener("keydown", (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key;
-      if (["ArrowRight", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); command("next"); }
-      else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); command("prev"); }
-      else if (k === "Home") command("go", 0);
-      else if (k === "End") command("go", total - 1);
+      if (["ArrowRight", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); goNext(); }
+      else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); goPrev(); }
+      else if (k === "Home") goTo(0, 0);
+      else if (k === "End") goTo(total - 1, 0);
       else if (k === "r") resetElapsed();
       else if (k === "s") openAudience();
     });
