@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebプログラミングⅠ Q4 第1回 導入・HTTP・CIA</title>
+<!-- フォント：Webではこの行で読み込む。教室などオフラインでは下の行に差し替える -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300..900&family=Dela+Gothic+One&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap">
+<!-- <link rel="stylesheet" href="../kit/css/fonts-local.css"> -->
+<link rel="stylesheet" href="../kit/css/theme.css">
+<style>
+/* 自己紹介と「今週のうみさま」でだけ使う部品（このデッキ専用） */
+.school { display: flex; gap: 56px; align-items: center; margin-top: -8px; }
+.school .it { display: flex; align-items: center; gap: 18px; font-size: 28px; font-weight: 700; color: var(--sub); }
+.school img { height: 40px; filter: brightness(0); }
+.school img.sc { height: 26px; }
+.career { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 28px; flex: 1; min-height: 0; }
+.career.short { flex: none; grid-auto-rows: auto; margin-top: 16px; }
+.career.short .c { padding-bottom: 44px; }
+.career .c { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 30px 34px; border-radius: var(--radius); background: var(--paper-2); }
+.career .y { font: 700 30px/1.2 var(--font-code); color: var(--sub); }
+.career .lg { display: flex; align-items: center; gap: 24px; height: 52px; }
+.career .lg img { max-width: 260px; max-height: 52px; filter: brightness(0); }
+.career .lg img.keep { max-height: 64px; filter: grayscale(1) contrast(1.4); mix-blend-mode: multiply; }
+.career .io { font: 800 40px/1 var(--font-code); }
+.career .nm { font-size: 34px; font-weight: 800; line-height: 1.3; }
+.career .role { font-size: 26px; font-weight: 700; }
+.career .c > p:not(.y):not(.nm):not(.role) { font-size: 25px; line-height: 1.6; }
+.career .c.hl { background: var(--night); color: var(--on-night); }
+.career .c.hl .y { color: var(--on-night-sub); }
+.career .boom { position: absolute; right: 26px; top: 22px; padding: 6px 16px; border: 5px solid var(--gag-red); border-radius: 10px;
+  font: 400 40px/1.1 var(--font-gag); color: var(--gag-red); transform: rotate(8deg); }
+.statement .pre { font-size: 40px; font-weight: 500; line-height: 1.6; color: var(--sub); margin-bottom: 48px; }
+.statement .who { font-size: 76px; }
+.statement .who .mute { color: var(--accent-2); }
+.slide.chain { justify-content: center; gap: 56px; }
+.chain p { font-size: 60px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.chain p:nth-child(2) { margin-left: 96px; }
+.chain p:nth-child(3) { margin-left: 192px; }
+.chain b { padding: 0 .15em; background: var(--accent); color: #fff; font-weight: 800; }
+.favs { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; flex: 1; }
+.favs h3 { font-size: 34px; font-weight: 800; color: var(--sub); letter-spacing: .08em; margin-bottom: 24px; }
+.favs ul { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+.favs li { padding: 30px 40px; border-radius: var(--radius); background: var(--paper-2); font-size: 52px; font-weight: 800; }
+.takahashi .hakushin { position: absolute; left: 0; right: 0; bottom: 200px; text-align: center; font-size: 56px; font-weight: 800; color: var(--sub); }
+.dock { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-content: start; padding: 72px 28px 28px; border: 3px dashed var(--accent-2); border-radius: var(--radius); }
+.dock .dl { position: absolute; left: 28px; top: 20px; font-size: 24px; font-weight: 700; color: var(--sub); }
+.dock .bx { display: flex; flex-direction: column; gap: 6px; padding: 24px 26px; border-radius: 16px; background: var(--paper-2); }
+.dock .bx b { font: 700 36px/1.1 var(--font-code); }
+.dock .bx span { font-size: 26px; font-weight: 700; }
+.dock .bx code { font-size: 22px; color: var(--sub); }
+.dock .bx.hl { background: var(--night); color: var(--on-night); }
+.dock .bx.hl code { color: var(--on-night-sub); }
+.panel .ph { font-size: 34px; font-weight: 800; margin-bottom: 20px; color: var(--sub); }
+.panel.hl { box-shadow: inset 0 0 0 3px var(--accent); }
+.panel.hl .ph { color: var(--accent); }
+.panel .list > li { font-size: 34px; }
+.readt dd { font-size: 30px; }
+.win.tight .code, .win.tight pre.sh { font-size: 26px; }
+.dd-list { margin-top: 28px; }
+.dd-list > li { font-size: 30px; }
+.news-shot { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.news-shot img { height: 700px; width: auto; max-width: none; border-radius: 20px; box-shadow: 0 16px 48px rgba(0,0,0,.18); }
+.news-shot figcaption { font-size: 28px; font-weight: 700; text-align: center; line-height: 1.5; }
+.news-shot figcaption span { font: 400 24px var(--font-code); color: var(--sub); }
+.news-shot.chat img { height: auto; width: 1400px; }
+.news-shot.chat .crop { width: 1400px; aspect-ratio: 573 / 245; overflow: hidden; border-radius: 20px; box-shadow: 0 16px 48px rgba(0,0,0,.18); }
+.news-shot.chat .crop img { box-shadow: none; border-radius: 0; }
+.tbl.games td .small { margin-left: .8em; }
+.news-shot .crop.post { height: 700px; aspect-ratio: 633 / 426; overflow: hidden; border-radius: 20px; box-shadow: 0 16px 48px rgba(0,0,0,.18); }
+.news-shot .crop.post img { height: auto; width: 100%; border-radius: 0; box-shadow: none; }
+.vtl .y .wd { display: block; font: 700 26px var(--font-base); color: var(--sub); }
+.tbl.games td:last-child { white-space: nowrap; font-weight: 700; }
+.photo-full .cap .kicker { font: 700 30px/1 var(--font-code); letter-spacing: .12em; color: rgba(255,255,255,.75); margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<main class="deck"
+  data-venue="神山まるごと高専"
+  data-event="WebプログラミングⅠ 第1回"
+  data-author="Takaaki IBARAKI"
+  data-org="Takaaki IBARAKI Private Office"
+  data-year="2026">
+
+  <!-- ===== 表紙 ===== -->
+  <section class="slide cover" data-foot="off">
+    <p class="venue"><span data-var="venue"></span><span data-var="event" data-prefix=" ・ "></span></p>
+    <h1>投稿は、<br>どうやって<span class="accent">DBまで</span>届く？</h1>
+    <p class="subtitle">第1回　導入・HTTP・CIA</p>
+    <p class="credit"><b>Created by <span data-var="author"></span></b> <span data-var="year"></span><br><span data-var="org"></span></p>
+    <aside class="notes">ここから第1回の本題です。オリエンテーションで「毎週ひとつ穴を直す」と言いましたが、今日はまだ直しません。直す前に、作品投稿アプリの中で何がどこを通っているのかを、記録で追いかけるところからやります。</aside>
+  </section>
+
+  <!-- ===== 自己紹介 ===== -->
+  <section class="slide profile">
+    <img class="photo" src="../kit/assets/profile-formal.jpg" alt="茨木隆彰">
+    <div class="photo-band"></div>
+    <p class="aka">ABOUT ME</p>
+    <h2>茨木 隆彰<small>a.k.a うみさま</small></h2>
+    <p class="role">1990年生まれ<br>神戸高専 電子工学科 卒</p>
+    <p class="block-h">現在の所属</p>
+    <div class="affil">
+      <span>株式会社セブンセンスマーケティング</span><span>執行役員</span>
+      <span>株式会社越後鐵工所</span><span>参与</span>
+      <span>京都デザイン＆テクノロジー専門学校</span><span>講師</span>
+    </div>
+    <p class="block-h">仕事と特技</p>
+    <div class="tags"><span>ソフトウェア技術</span><span>情報セキュリティ</span><span>技術営業</span><span>技術経営</span></div>
+    <aside class="notes">茨木です。うみさまと呼ばれています。1990年生まれで、神戸高専の電子工学科を出ています。僕も高専生でした。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">経歴　高専時代</h2>
+    <div class="school">
+      <div class="it"><img src="../assets/intro/kobe-kosen.svg" alt="神戸市立工業高等専門学校"><span>電子工学科</span></div>
+      <div class="it"><img class="sc" src="../assets/intro/seccamp.png" alt="セキュリティ・キャンプ"><span>2009 参加 ・ 2010〜2011 チューター</span></div>
+    </div>
+    <div class="career short">
+      <div class="c"><p class="y">高専4年（1回目）</p><div class="lg"><img src="../assets/intro/optim.svg" alt="OPTiM"></div><p>インターンシップ・アルバイトで株式会社オプティムに参画。その他、Dolphy、Lindocに参画。</p></div>
+      <div class="c"><p class="y">在学中</p><div class="lg"><img src="../assets/intro/macfan.svg" alt="Mac Fan"><b class="io">I/O</b></div><p>雑誌・Webメディア（I/OやMac Fan等）で連載開始。在学中に3冊の単著技術書を執筆。</p></div>
+      <div class="c"><p class="y">高専5年</p><p class="nm">京都クリエイティブワークショップ</p><p>共同創業。同志社中学校や京都市の子供向けプログラミングワークショップの実施運営を受託。</p></div>
+    </div>
+    <aside class="notes">高専4年のとき、1回目の4年生のときから、オプティムでインターンとアルバイトをしていました。雑誌の連載や本の執筆もこの頃からです。5年生のときには、子供向けのプログラミングワークショップをやる団体を友人と立ち上げています。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">経歴　2012〜2018</h2>
+    <div class="career">
+      <div class="c"><p class="y">2012</p><div class="lg"><img src="../assets/intro/optim.svg" alt="OPTiM"></div><p class="role">新卒入社 ・ Coding Expert</p><p>年末より7億円プロジェクト（フレッツ簡単セットアップツール）でメインプログラマー。2013年4月よりCoding Expert就任。</p></div>
+      <div class="c"><p class="y">2014</p><div class="lg"><img src="../assets/intro/gehirn.svg" alt="Gehirn"></div><p class="role">開発責任者</p><p>Gehirn Security Support Service（GS3）、Gehirn Secure Object Provider（SOP）の開発責任者。</p></div>
+      <div class="c"><p class="y">2015</p><div class="lg"><img src="../assets/intro/hematite.webp" alt="Hematite"></div><p class="role">創業</p><p>情報セキュリティ教育サービスCTFKitをリリース。東京大学や国立高専機構、陸上自衛隊の情報セキュリティ教育を担う。</p></div>
+      <div class="c"><p class="y">2016</p><div class="lg"><img src="../assets/intro/vananaz.png" alt="VANANAZ SYSTEMS"></div><p class="role">共同創業 ・ Board member / CTO</p><p>フィリピンでReact Native専業開発会社 VANANAZ SYSTEMS INC を共同創業。</p></div>
+      <div class="c"><p class="y">2017</p><div class="lg"><img src="../assets/intro/kosen-career.png" alt="高専キャリア教育研究所（Kosen Career）"></div><p class="role">共同創業 ・ 取締役CTO</p><p>高専生向けキャリア教育を提供。</p></div>
+      <div class="c"><p class="y">2018</p><p class="nm">Fruits Holdings</p><p class="role">共同創業</p><p>シンガポールで共同創業。手元の技術企業の資本取りまとめを図る。</p></div>
+    </div>
+    <aside class="notes">新卒でオプティムに入って、そのあとゲヒルン、自分の会社のヘマタイト、フィリピンやシンガポールでの共同創業と続きます。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">経歴　2020〜いま</h2>
+    <div class="career">
+      <div class="c"><p class="y">2020</p><div class="lg"><img src="../assets/intro/hematite.webp" alt="Hematite"></div><p>コロナにより、ヘマタイト爆発四散。</p><span class="boom">爆発四散</span></div>
+      <div class="c"><p class="y">2020</p><div class="lg"><img src="../assets/intro/securecycle.svg" alt="セキュアサイクル"></div><p class="role">研究開発部長 兼 博多オフィス統括</p></div>
+      <div class="c"><p class="y">2023</p><div class="lg"><img src="../assets/intro/echigo.webp" alt="越後鐵工所"></div><p class="role">取締役</p><p>FA機器や削り物に対するマネジメント・経営・営業。</p></div>
+      <div class="c"><p class="y">2025</p><div class="lg"><img src="../assets/intro/prossell.svg" alt="プロッセル"></div><p class="role">共同創業 ・ 取締役</p><p>株式会社プロッセルホールディングス・株式会社プロッセルテクノロジーズ</p></div>
+      <div class="c"><p class="y">2026</p><div class="lg"><img class="keep" src="../assets/intro/mierucloud.png" alt="みえるクラウドログ"></div><p class="role">執行役員</p><p>株式会社セブンセンスマーケティング（みえるクラウドログ）</p></div>
+      <div class="c hl"><p class="y">2026</p><p class="nm">神山まるごと高専</p><p class="role">入職</p><p>いま、ここ</p></div>
+    </div>
+    <aside class="notes">2020年にコロナでヘマタイトが爆発四散して、セキュアサイクルで研究開発をやっていました。そのあと新潟の越後鐵工所、プロッセルと続いて、今年から神山まるごと高専にいます。</aside>
+  </section>
+
+  <section class="slide statement">
+    <p class="pre">コンピュータに関わる技術が好き。<br>自分が書いたコードが世界を変える様を眺めるのが大好き。</p>
+    <p class="who">私は世間的に見れば<span class="mute">「起業家」</span>と見られるだろうが、<br>僕のアイデンティティは<span class="accent">「技術者」</span>だ。</p>
+    <aside class="notes">経歴だけ見ると起業家に見えると思います。でも、僕は自分のことを技術者だと思っています。</aside>
+  </section>
+
+  <section class="slide statement invert">
+    <p>世界を変えるのは、<br><span class="accent">純に技術だ。</span></p>
+    <p class="sub">僕は真面目に技術を勉強してきた。そうでなければ起業家に足り得ないだろうと信じている。私も未だそれに達していない。</p>
+  </section>
+
+  <section class="slide chain">
+    <p><b>技術</b>がわからなければ、<b>可能性</b>はわからない。</p>
+    <p><b>可能性</b>がわからなければ、<b>事業</b>はわからない。</p>
+    <p><b>事業</b>がわからなければ、<b>起業</b>なんか出来ようもない。</p>
+  </section>
+
+  <section class="slide statement">
+    <p>だから<span class="accent">技術をやろう</span>。</p>
+    <p class="sub">僕の知りうる技術は全て伝える。授業でも、授業外で質問してくれてもいい。<br>知り得ることは全て教えるから、気軽に質問・相談してほしい。</p>
+  </section>
+
+  <section class="slide takahashi" data-foot="off">
+    <p class="word" data-fit>という硬い<br>自己紹介は置いといて</p>
+  </section>
+
+  <section class="slide photo-full">
+    <img src="../assets/intro/desk.webp" alt="うみさまの作業スペース。机にノートPCと縦置きのモニター">
+    <div class="scrim"></div>
+    <div class="cap"><h2>こちらが私の作業スペースです</h2></div>
+  </section>
+
+  <section class="slide photo-full">
+    <img src="../assets/intro/room-back.webp" alt="作業スペースの後ろ。アニメとVTuberのタペストリーやフィギュアが並ぶ" style="object-position: 50% 30%">
+    <div class="scrim"></div>
+    <div class="cap"><h2>こちらがその背中（後ろ）です</h2></div>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">好きなもの</h2>
+    <div class="favs">
+      <div><h3>アニメ</h3><ul><li>涼宮ハルヒの憂鬱</li><li>シュタインズ・ゲート</li><li>フルメタル・パニック</li></ul></div>
+      <div><h3>VTuber</h3><ul><li>しぐれうい</li><li>栞葉るり</li><li>旅野そら</li></ul></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">すきなもの</h2>
+    <div class="favs">
+      <div><h3>趣味</h3><ul><li>さんぽ</li><li>飲酒（だいたい歌舞伎町）</li><li>仕事</li></ul></div>
+      <div><h3>食べ物</h3><ul><li>牛丼</li><li>ラーメン</li><li>蕎麦</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ===== 今週のうみさま（毎回の冒頭コーナー。写真を差し替えて使う） ===== -->
+  <section class="slide photo-full">
+    <img src="../assets/intro/niigata-station.webp" alt="JR新潟駅の新幹線改札" style="object-position: 50% 30%">
+    <div class="scrim"></div>
+    <div class="cap"><p class="kicker">WEEKLY UMISAMA</p><h2>今週のうみさま</h2><p class="lead">新潟駅</p></div>
+    <aside class="notes">（今週の話をここに）</aside>
+  </section>
+
+  <section class="slide takahashi" data-foot="off">
+    <p class="word" data-fit>新潟駅</p>
+    <p class="hakushin">（迫真）</p>
+  </section>
+
+  <section class="slide takahashi" data-foot="off">
+    <p class="word" data-fit>どうしてこうなった</p>
+  </section>
+
+  <!-- ===== 今週のうみさま：時事ネタ（Cygames 5タイトルの緊急メンテ） ===== -->
+  <section class="slide takahashi" data-foot="off">
+    <p class="word" data-fit>昨日、世界に<br>新たな地獄が５つ現れた</p>
+  </section>
+
+  <section class="slide news">
+    <figure class="news-shot">
+      <div class="crop post"><img src="../assets/weekly/2026-12-uma-musu-post.png" alt="ウマ娘プロジェクト公式アカウントのXの投稿。長期メンテナンスのお詫び、12/23のサービス再開を目指していること、NHNテコラス社が管理するサーバーから移行すること"></div>
+      <figcaption>ウマ娘プロジェクト公式アカウント（2026年12月10日）<br><span>x.com/uma_musu/status/2130908134424338927</span></figcaption>
+    </figure>
+    <aside class="notes">ウマ娘の公式アカウントの投稿です。長いメンテナンスのお詫びと、12月23日の再開を目指していること、それから、これまで NHN テコラスという会社が管理するサーバーで動かしていたのを、別の環境に移す、と書いてあります。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">Cygames の5タイトルを、並行して AWS へ移行</h2>
+    <table class="tbl games">
+      <thead><tr><th>タイトル</th><th>再開の目標</th></tr></thead>
+      <tbody>
+        <tr><td>グランブルーファンタジー<span class="small">グラブル</span></td><td>12月21日</td></tr>
+        <tr><td>ウマ娘 プリティーダービー</td><td>12月23日</td></tr>
+        <tr><td>プリンセスコネクト！Re:Dive<span class="small">プリコネR</span></td><td>12月24日</td></tr>
+        <tr><td>神撃のバハムート<span class="small">神バハ</span></td><td>年内</td></tr>
+        <tr><td>アイドルマスター シンデレラガールズ スターライトステージ<span class="small">デレステ</span></td><td>未定（決まりしだい発表）</td></tr>
+      </tbody>
+    </table>
+    <p class="small">12月10日の各タイトルの発表より。どれも「目標」で、作業の状況によっては遅れる場合がある</p>
+    <aside class="notes">止まったのは Cygames の5タイトルです。全部を AWS に引っ越して、早いものは12月21日に再開する予定だそうです。同じようなサーバーを一から作り直すより、AWS に移したほうが早く再開できる、と判断したと説明しています。5本を同時に、しかも2週間で引っ越すのは、相当な作業量だと思います。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">何が起きたか</h2>
+    <div class="vtl">
+      <div class="ev"><p class="y">12/6<span class="wd">日曜</span></p><p class="t">サーバーを預かる会社「NHN テコラス」の管理サーバーに、外から不正アクセス<span class="small">18:05。発生日時はあとから分かったもの</span></p></div>
+      <div class="ev"><p class="y">12/7<span class="wd">月曜</span></p><p class="t">NHN テコラスが気付いて対応開始。Cygames の5タイトルが緊急メンテに<span class="small">13:20ごろ。影響を調べるために止めた</span></p></div>
+      <div class="ev"><p class="y">12/8<span class="wd">火曜</span></p><p class="t">最初に塞いだのとは<b>別の経路</b>からも入られていたと分かる<span class="small">NHN テコラスの第2報</span></p></div>
+      <div class="ev hl"><p class="y">12/10<span class="wd">木曜</span></p><p class="t">一部タイトルで「ゲームの利用に関するデータ」の一部が漏れたと確認。5タイトルとも AWS へ移すと発表<span class="small">Cygames の発表</span></p></div>
+    </div>
+    <aside class="notes">Cygames のサーバーが直接攻撃されたわけではありません。サーバーの運用を任せていた NHN テコラスという会社の、管理用のサーバーに入られました。気付いたのは翌日の昼で、そこで5タイトルを止めています。一度は侵入経路を塞いだと発表したんですが、翌日、別の経路からも入られていたことが分かりました。日付は NHN テコラスと Cygames の発表、それを伝えた報道によります。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">分かっていること、まだ分かっていないこと</h2>
+    <div class="pair">
+      <div class="panel hl">
+        <h3 class="ph">分かっていること</h3>
+        <ul class="list">
+          <li>5タイトルのサーバーは、NHN テコラスが管理していた</li>
+          <li>一部タイトルで「ゲームの利用に関するデータ」の一部が漏れた</li>
+          <li>氏名・住所・電話番号・メールアドレスなどの個人情報は影響なし<span class="small">Cygames の発表</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 class="ph">まだ分かっていないこと</h3>
+        <ul class="list">
+          <li>どうやって入られたか<span class="small">侵入経路・原因は公表されていない</span></li>
+          <li>どのタイトルの、どんなデータが漏れたか</li>
+          <li>NHN テコラスの他のお客さんへの影響</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small">自分のサーバーが無事でも、預け先がやられたらサービスは止まる</p>
+    <aside class="notes">12月10日の時点で分かっているのはここまでです。漏れたのは「ゲームの利用に関するデータの一部」と発表されていて、具体的に何のデータかはまだ出ていません。氏名や住所、電話番号、メールアドレスは影響を受けていない、と Cygames は言っています。どうやって入られたかは、まだ公表されていません。今日の後半で、サービスが止まるのも、データが漏れるのも、それぞれ別の種類の被害だという話をします。この件は、その両方が一度に起きた例です。</aside>
+  </section>
+
+  <section class="slide news">
+    <figure class="news-shot chat"><div class="crop"><img src="../assets/weekly/2026-12-chat.png" alt="Google Chat に僕が投稿した文。この地球上に、新たな地獄が5つ現れた。大規模ソシャゲの5本同時AWS移行、工期は二週間"></div></figure>
+    <aside class="notes">この発表を見て、僕が社内のチャットに書いたのがこれです。5本同時の AWS 移行を2週間で、というのは、文字通りのデスマーチです。クリスマスと年末年始のイベントは、絶対にやりたいんだろうなと思います。</aside>
+  </section>
+
+  <section class="slide news">
+    <figure class="news-shot chat"><img src="../assets/weekly/2026-12-chat.png" alt="同じ Google Chat の続き。本音：めちゃくちゃ楽しそうだから臨時フリーランスとして加勢したい"></figure>
+    <aside class="notes">本音はこっちです。</aside>
+  </section>
+
+  <!-- ===== 本編の扉 ===== -->
+  <section class="slide section">
+    <span class="no">Q4</span>
+    <h2>ここから本編<span class="en">LET'S BEGIN</span></h2>
+    <div class="rule"></div>
+  </section>
+
+  <!-- ===== 今日のゴール ===== -->
+  <section class="slide">
+    <h2 class="title">今日できるようになること</h2>
+    <ul class="goals">
+      <li>投稿1件が、ブラウザ・サーバー・DBのどこを通るか、記録で示せる</li>
+      <li>「誰がどこを見られるか」を図に書ける</li>
+      <li>身近な被害を、C・I・Aに当てはめられる</li>
+      <li>文言を1か所変えて、テストで確かめられる<span class="small">ページに書き出してよい設定値と、サーバーに置く値も分ける</span></li>
+    </ul>
+    <aside class="notes">今日のゴールは4つです。上の3つが午前、最後の1つが午後です。来週からの6回は、全部この「どこを通るか」「誰が見られるか」の上に乗っかるので、今日の図は来週以降も使います。</aside>
+  </section>
+
+  <!-- ===== 今日の流れ ===== -->
+  <section class="slide">
+    <h2 class="title">今日の流れ</h2>
+    <div class="sched">
+      <div class="row now"><span class="t">11:10</span><span class="w">予想して、記録を読み、図にする<span class="small">ペア</span></span><span class="tag">45分</span></div>
+      <div class="row"><span class="t">11:55</span><span class="w">被害をC・I・Aに当てはめる</span><span class="tag">20分</span></div>
+      <div class="row brk"><span class="t">12:15</span><span class="w">昼休み</span><span class="tag">75分</span></div>
+      <div class="row"><span class="t">13:30</span><span class="w">起動して、午前の予想を確かめる</span><span class="tag">25分</span></div>
+      <div class="row"><span class="t">13:55</span><span class="w">文言を変えて、テスト</span><span class="tag">20分</span></div>
+      <div class="row"><span class="t">14:15</span><span class="w">ダミーの鍵を探し、設定値を仕分ける</span><span class="tag">30分</span></div>
+      <div class="row"><span class="t">14:45</span><span class="w">提出票を書く</span><span class="tag">15分</span></div>
+    </div>
+    <aside class="notes">オリエンテーションのあと、11時10分からの流れです。午前は僕の画面と配った記録を使います。自分のPCで教材を動かすのは午後です。午後の最初に、午前に読んだ記録と同じものが自分の画面でも見えるか確かめてもらいます。</aside>
+  </section>
+
+  <!-- ===== 午前 ===== -->
+  <section class="slide section">
+    <span class="no">01</span>
+    <h2>通信を追いかける<span class="en">MORNING</span></h2>
+    <div class="rule"></div>
+  </section>
+
+  <section class="slide statement">
+    <p>「投稿する」を押してから、<br><span class="accent">DBに保存されるまで</span>、<br>何が、どこを通る？</p>
+    <p class="sub">まず予想を、ペアで図に（10分）。ワークシートの1番</p>
+    <aside class="notes">先に予想してから見に行きます。合っているかどうかは気にしなくて大丈夫です。予想と違ったところが、今日いちばん持って帰ってほしいところなので、むしろ外れた方がおいしいです。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">作品投稿アプリは、3つの箱でできている</h2>
+    <div class="arch">
+      <div class="box"><h3>ブラウザ</h3><p>HTML・CSS・JS</p></div>
+      <div class="ar both"><span>HTTP</span><i></i><span>HTML</span></div>
+      <div class="box hl"><h3>Webサーバー</h3><p>Express・EJS</p></div>
+      <div class="ar both"><span>Prisma</span><i></i><span>SQL</span></div>
+      <div class="box"><h3>DB</h3><p>PostgreSQL</p></div>
+    </div>
+    <p class="small">ほかに、メール配信の代わりの「模擬通知サービス」がある（午後に出てくる）<br>＃ 画面のHTMLは、Webサーバーが EJS のテンプレートから毎回作って返している</p>
+    <aside class="notes">今日の主役はこの3つです。Q3の制作と同じで、ExpressとEJSでできています。画面のHTMLは、リクエストが来るたびにWebサーバーがテンプレートとDBの中身から作って返しています。もう1つ、外部のメール配信サービスの代わりに模擬通知サービスを入れてあって、午後のダミーの鍵探しで出てきます。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">記録1：ブラウザが送ったもの、受け取ったもの</h2>
+    <div class="pair">
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span class="t"><b>REQUEST</b> POST /works</span></div>
+<div class="code"><span class="k">Cookie</span>: sid=a3961eae88dd…
+<span class="k">Content-Type</span>:
+  application/x-www-form-urlencoded
+
+<span class="c">（フォームの中身）</span>
+<span class="k">title</span>:  <span class="s">竹ひごのモビール</span>
+<span class="k">body</span>:   <span class="s">風が吹くと、…</span>
+<span class="k">status</span>: <span class="s">PUBLISHED</span></div></div>
+      <div class="win good"><div class="bar"><i></i><i></i><i></i><span class="t"><b>RESPONSE</b> 302 Found</span></div>
+<div class="code"><span class="k">Location</span>: /works/7
+
+<span class="c">（ブラウザが続けて取りに行く）</span>
+<b>GET /works/7</b> → <span class="k">200 OK</span>
+<span class="k">Content-Type</span>: text/html
+
+&lt;title&gt;<span class="s">竹ひごのモビール</span> | …&lt;/title&gt;
+<span class="c">…（一部省略）</span></div></div>
+    </div>
+    <aside class="notes">これは山田さくらさんとしてログインして、作品を1件投稿したときの実際の記録です。左がブラウザから送ったもの、右が返ってきたものです。左にタイトルと本文はありますが、「誰が投稿したか」はどこにも書いていないですよね。右は「7番の作品のページへ行って」という返事で、ブラウザはそのまま7番のHTMLを取りに行っています。7番の持ち主がどこで決まったのかを、次の記録で追いかけます。</aside>
+  </section>
+
+  <section class="slide define">
+    <h2 class="title">記録を読むための言葉</h2>
+    <div class="items">
+      <div class="item"><div class="term">メソッド<span class="en">GET / POST</span></div><div class="desc">何をしたいか。ページを読む・フォームを送る。</div></div>
+      <div class="item"><div class="term">ステータスコード<span class="en">200 / 302 / 401 / 404</span></div><div class="desc">結果。成功・<b>別のURLへ</b>・ログインが要る・見つからない。</div></div>
+      <div class="item"><div class="term">ヘッダー<span class="en">header</span></div><div class="desc">本文の外の付け足し。<b>Cookie</b> もここで届く。</div></div>
+      <div class="item"><div class="term">ボディ<span class="en">body</span></div><div class="desc">本文。送るときはフォームの値、返るときは HTML。</div></div>
+    </div>
+    <aside class="notes">Q3でも出てきた言葉だと思いますが、記録を読むのに必要な分だけおさらいです。今日いちばん効いてくるのはCookieです。ログインしたときにサーバーから渡された番号を、ブラウザが毎回勝手に付けて送っています。302は「次はこのURLへ行って」という返事で、行き先はLocationヘッダーに入っています。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">記録2：Webサーバーのターミナル</h2>
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><span class="t">docker compose up — app</span></div>
+<pre class="sh"><span class="o">[db]  SELECT … FROM "Session" WHERE "id" = $1 …</span>
+<span class="o">[db]    params: ["a3961eae88dd…", …]</span>
+<span class="o">[db]  SELECT … FROM "User" WHERE "id" = $1 …</span>
+<span class="o">[db]  INSERT INTO "Work" ("title","body","status","authorId",…)</span>
+<span class="o">[db]    params: ["竹ひごのモビール", …, "PUBLISHED", 1, …]</span>
+<span class="y">[app] 0:16:57 POST /works → 302 /works/7 へ（sakura）</span>
+<span class="o">（このあと GET /works/7 の SQL と [app] の行が続く）</span></pre>
+    </div>
+    <p class="small">（一部省略。<code>[db]</code> は Webサーバーから DB に流れた SQL、<code>[app]</code> は届いたリクエスト）</p>
+    <aside class="notes">さっきのリクエスト1件で、DBには3回問い合わせが飛んでいます。1回目でCookieのsidからセッションを探して、2回目でその人が誰かを調べて、3回目で作品を保存しています。作品の持ち主authorIdの1は、ここで決まっていました。ブラウザは「私はさくらです」とは一言も言っていなくて、サーバーがCookieから判断しているんですよ。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">記録3：DBの中身</h2>
+    <div class="win light">
+      <div class="bar"><i></i><i></i><i></i><span class="t">Prisma Studio　localhost:5555</span></div>
+      <table class="tbl">
+        <thead><tr><th>表</th><th>id</th><th>中身（抜粋）</th></tr></thead>
+        <tbody>
+          <tr><td>Work</td><td>3</td><td>authorId 1　DRAFT　【下書き】作品展の新作（まだ内緒）</td></tr>
+          <tr><td>Work</td><td>7</td><td>authorId 1　PUBLISHED　竹ひごのモビール</td></tr>
+          <tr><td>Session</td><td><code>a3961eae88ddaa19…</code></td><td>userId 1</td></tr>
+          <tr><td>User</td><td>1</td><td>sakura　<code>$2b$10$lzq3SW40RQuy7…</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">（一部の行と列を抜粋）</p>
+    <aside class="notes">Prisma Studio はブラウザで開いていますが、見ているのはDBそのものです。DBには、公開した作品も、まだ誰にも見せていない下書きも、同じテーブルに入っています。セッションの番号も、パスワードを変換したもの（ハッシュ）も入っています。DBを直接見られる人には、これが全部見えるということです。</aside>
+  </section>
+
+  <section class="slide exercise">
+    <div class="ex-head"><span class="badge">午前の演習</span><h2>誰が、どこを見られる？</h2></div>
+    <div class="pair l">
+      <ol class="task">
+        <li>記録1〜3を、ブラウザ・サーバー・DBの図に貼り付ける</li>
+        <li>5つの情報が、どこに・誰に見えるかを表にする<span class="small">ワークシートの2番・3番</span></li>
+        <li>予想と違ったところに、印を付ける</li>
+      </ol>
+      <div class="panel">
+        <dl class="facts">
+          <dt>時間</dt><dd>35分</dd>
+          <dt>形式</dt><dd>ペア<span class="small">操作役と説明役</span></dd>
+          <dt>材料</dt><dd>ワークシートの記録<span class="small">＋僕の画面のデモ</span></dd>
+        </dl>
+      </div>
+    </div>
+    <aside class="notes">ペアで、説明役の人が図と表を書いてください。午前は皆さんのPCではまだ動かしていないので、ワークシートに載せた記録と、僕の画面のデモで進めます。見たい画面があれば言ってください。僕のPCでその場で開きます。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">たとえば「セッションID」は、どこに見える？</h2>
+    <table class="tbl">
+      <thead><tr><th>情報</th><th>本人のブラウザ</th><th>他の利用者</th><th>サーバーの管理者</th></tr></thead>
+      <tbody>
+        <tr><td>公開した作品</td><td>？</td><td>？</td><td>？</td></tr>
+        <tr><td>下書きの作品</td><td>？</td><td>？</td><td>？</td></tr>
+        <tr><td>パスワード</td><td>？</td><td>？</td><td>？</td></tr>
+        <tr><td>セッションID</td><td>？</td><td>？</td><td>？</td></tr>
+        <tr><td>通知サービスの鍵</td><td>？</td><td>？</td><td>？</td></tr>
+      </tbody>
+    </table>
+    <p class="small">＃ 「見られる」と「見えてよい」は別の話。今日はまず「見られる」を埋める</p>
+    <aside class="notes">表の形はこれです。セッションIDを例にすると、本人のブラウザにはCookieとして入っていて、DBにも入っていて、さっきのWebサーバーのログにも出ていました。ログに出ていたのは、たぶん気付かなかった人が多いと思います。「見えてよいか」は来週以降の話なので、今日は事実として見えるかどうかだけ埋めてください。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">困りごとは「読まれる・書き換わる・開けない」</h2>
+    <div class="cards">
+      <div class="card"><span class="num">C</span><h3>機密性<span class="en">Confidentiality</span></h3><p>見せるつもりのない人に、作品が<b>読まれる</b>。</p></div>
+      <div class="card"><span class="num">I</span><h3>完全性<span class="en">Integrity</span></h3><p>本人以外に、作品や設定が<b>書き換えられる</b>。</p></div>
+      <div class="card"><span class="num">A</span><h3>可用性<span class="en">Availability</span></h3><p>使いたいときに、作品が<b>開けない</b>。</p></div>
+    </div>
+    <aside class="notes">オリエンテーションで出したスライドをもう一度出します。情報セキュリティでいう3つの性質で、頭文字を取ってCIAと呼びます。ここから、作品投稿アプリで起こりうる被害を、この3つに当てはめてもらいます。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">この被害は、C・I・Aのどれ？</h2>
+    <div class="fill-lines">
+      <p>まだ内緒の下書きを、他の学生に読まれた <span class="blank frag">C</span></p>
+      <p>自分の作品の本文を、別の人に書き換えられた <span class="blank frag">I</span></p>
+      <p>作品展の当日、アプリが落ちて作品が開けない <span class="blank frag">A</span></p>
+      <p>通知先のメールを、勝手に変えられた <span class="blank frag">I → C</span></p>
+    </div>
+    <p class="small">ワークシートの4番。1つに決まらないものは、理由を書いて2つ選んでOK</p>
+    <aside class="notes">4つ目はわざと1つに決まらないものを入れています。メールアドレスが書き換わるのは完全性の話ですが、その結果、自分宛ての通知が他人に届くので、そこからは機密性の話になります。被害はつながっていくことが多いので、どこから始まったかで考えると整理しやすいと思います。ワークシートには、あと4つ入れてあります。</aside>
+  </section>
+
+  <section class="slide statement invert">
+    <p>今日の午後から、<br><span class="accent">この図の上で</span>考える。</p>
+    <p class="sub">午前の図と表は、なくさずに取っておいてください</p>
+    <aside class="notes">来週からの穴は、全部この図のどこかで起きます。どこで起きて、どこで直すかを毎週考えるので、今日の図は取っておいてください。そういうわけで、午前はここまでです。お昼に行ってください。</aside>
+  </section>
+
+  <!-- ===== 午後 ===== -->
+  <section class="slide section">
+    <span class="no">02</span>
+    <h2>動かして、1か所直す<span class="en">AFTERNOON</span></h2>
+    <div class="rule"></div>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">Docker：アプリ一式を、箱ごと動かす</h2>
+    <div class="pair">
+      <ul class="list">
+        <li>Node.js も PostgreSQL も、自分のPCに入れなくてよい<span class="small">必要なのは Docker Desktop だけ</span></li>
+        <li>箱（コンテナ）の中身は、全員同じ<span class="small">「自分のPCでは動くのに」が起きにくい</span></li>
+        <li>どの箱を並べるかは <code>compose.yaml</code> に書いてある</li>
+      </ul>
+      <div class="dock">
+        <p class="dl">Docker（自分のPCの中）</p>
+        <div class="bx hl"><b>app</b><span>Webサーバー</span><code>localhost:3000</code></div>
+        <div class="bx"><b>db</b><span>PostgreSQL</span><code>app と studio からだけ</code></div>
+        <div class="bx"><b>notify</b><span>模擬通知サービス</span><code>localhost:4100</code></div>
+        <div class="bx"><b>studio</b><span>Prisma Studio</span><code>localhost:5555</code></div>
+      </div>
+    </div>
+    <aside class="notes">Docker を使うのは、たぶん初めての人が多いと思います。今日はしくみまでは深入りしません。アプリ一式が箱に入っていて、その並べ方が compose.yaml に書いてある、とだけ覚えてください。箱は4つです。ブラウザから開くのは app と notify と studio で、db は app と studio の箱からだけつながります。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">Docker Desktop：箱を動かす土台</h2>
+    <div class="arch">
+      <div class="box"><h3>ターミナル</h3><p><code>docker compose up</code></p></div>
+      <div class="ar"><span>頼む</span><i></i></div>
+      <div class="zone"><span class="zl">DOCKER DESKTOP</span>
+        <div class="col"><div class="box hl"><h3>app</h3></div><div class="box"><h3>db</h3></div></div>
+        <div class="col"><div class="box"><h3>notify</h3></div><div class="box"><h3>studio</h3></div></div>
+      </div>
+    </div>
+    <ul class="list dd-list">
+      <li>Docker Desktop は、Mac の中に小さな Linux を用意して、その中で箱を動かすアプリ</li>
+      <li><code>docker</code> コマンドは、Docker Desktop に「箱を動かして」と頼むだけ<span class="small">Docker Desktop が起動していないと、<code>Cannot connect to the Docker daemon</code> と出て何も動かない</span></li>
+      <li>起動しているかは、画面上のメニューバーのクジラで分かる</li>
+    </ul>
+    <aside class="notes">箱は Mac の上で直接は動かないので、Docker Desktop が Mac の中に小さな Linux を用意して、その中で箱を動かしています。ターミナルで打つ docker コマンドは、Docker Desktop に頼んでいるだけです。なので、Docker Desktop を起動し忘れると、何を打っても動きません。今日一番多いつまずきは、たぶんこれです。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">Docker Desktop を入れる（最初の1回だけ）</h2>
+    <div class="pair l">
+      <ol class="task">
+        <li>docker.com から <b>Mac（Apple Silicon）版</b>を<br>ダウンロードする<span class="small"><code>Docker.dmg</code> が落ちてくる</span></li>
+        <li><code>Docker.dmg</code> を開いて、クジラを<br>「アプリケーション」へドラッグ</li>
+        <li>アプリケーションから Docker を開く<span class="small">「開いてもよろしいですか？」は「開く」</span></li>
+        <li>利用規約は <b>Accept</b><span class="small">教育目的は無料。設定を聞かれたら Use recommended settings</span></li>
+        <li>サインインとアンケートは飛ばしてよい</li>
+      </ol>
+      <div class="panel">
+        <h3 class="ph">入ったか確かめる</h3>
+        <p class="small">ターミナルを<b>新しく開いて</b>から</p>
+        <div class="win tight">
+<pre class="sh"><span class="ps">$</span> <span class="cm">docker version</span>
+<span class="o">Client: …</span>
+<span class="ok">Server: Docker Desktop …</span>
+<span class="ps">$</span> <span class="cm">docker run hello-world</span>
+<span class="ok">Hello from Docker!</span></pre>
+        </div>
+        <p class="small">細かい手順は「Docker Desktop の準備」のページに</p>
+      </div>
+    </div>
+    <aside class="notes">ここは、事前に入れてきてもらっていれば飛ばします。入れたばかりのときは、それまで開いていたターミナルが docker コマンドを知らないので、ターミナルを新しく開き直してください。docker version で Server の行まで出れば、Docker Desktop とつながっています。Client だけで止まってエラーが出たら、Docker Desktop が起動していません。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">授業のはじめと、おわり</h2>
+    <div class="pair">
+      <div class="panel">
+        <h3 class="ph">はじめ</h3>
+        <ol class="task">
+          <li>Docker Desktop を開く</li>
+          <li>左下が <b>Engine running</b>（緑）になるまで待つ</li>
+          <li><code>docker compose up --build</code></li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3 class="ph">おわり</h3>
+        <ol class="task">
+          <li><code>up</code> したターミナルで <kbd>Ctrl</kbd>+<kbd>C</kbd><span class="small">Cmd ではなく Ctrl。Cmd+C はコピーになるだけ</span></li>
+          <li>Docker Desktop を終わらせる<span class="small">メニューバーのクジラ → Quit Docker Desktop。ウインドウを閉じただけでは動き続ける</span></li>
+        </ol>
+      </div>
+    </div>
+    <aside class="notes">Docker Desktop は、動いている間ずっとメモリを使います。授業が終わったら止めておくと、Mac が軽くなります。ウインドウの赤い丸で閉じても裏で動き続けるので、メニューバーのクジラから Quit を選んでください。それと、Mac ではコピーが Cmd+C なので、止めるときに Cmd+C を押してしまう人が多いです。止めるのは Ctrl+C です。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">使うコマンドは、ほぼこの5つ</h2>
+    <table class="tbl">
+      <thead><tr><th>打つもの</th><th>何が起きる</th><th>いつ使う</th></tr></thead>
+      <tbody>
+        <tr><td><code>docker compose up --build</code></td><td>箱を作って、全部起動する</td><td>授業のはじめ（初回は数分）</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd><span class="small">Cmd ではない</span></td><td>止める。データは残る</td><td>授業のおわり</td></tr>
+        <tr><td><code>docker compose exec app npm test</code></td><td>動いている app の箱の中で、テストを動かす</td><td>別のターミナルで</td></tr>
+        <tr><td><code>docker compose ps</code></td><td>どの箱が動いているか見る</td><td>動かないとき</td></tr>
+        <tr><td><code>docker compose down -v</code></td><td>箱とデータを消す。次の up で最初の状態に戻る</td><td>どうにもならないとき</td></tr>
+      </tbody>
+    </table>
+    <p class="small"><code>app/</code> のファイルは、手元のエディタで書き換えて保存すれば、箱の中にもそのまま届く</p>
+    <aside class="notes">全部覚えなくて大丈夫です。手順書の最後に同じ表を置いてあります。exec は「動いている箱の中で、このコマンドを打って」という意味です。down -v はデータも消えるので、最後の手段にしてください。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">まず起動する</h2>
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><span class="t">ターミナル</span></div>
+<pre class="sh"><span class="ps">$</span> <span class="cm">git clone https://github.com/umisama/WebProgrammingI-2026-app.git works-app</span>
+<span class="ps">$</span> <span class="cm">cd works-app</span>
+<span class="ps">$</span> <span class="cm">git switch week01</span>
+<span class="ps">$</span> <span class="cm">docker compose up --build</span>
+<span class="o">…</span>
+<span class="ok">[app] http://localhost:3000 で待ち受けています</span>
+<span class="o">（動き続ける。止めるときは Ctrl + C）</span></pre>
+    </div>
+    <p class="small">出たら http://localhost:3000 を開く。ログインIDとパスワードは README に</p>
+    <aside class="notes">初回はイメージのダウンロードがあるので、数分かかります。38人が同時にダウンロードするので、もっとかかるかもしれません。途中で止まったように見えても、エラーが出ていなければ待っていてください。赤い文字が出たら手を挙げてください。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">午前の記録を、自分の画面で確かめる</h2>
+    <table class="tbl">
+      <thead><tr><th>どこ</th><th>開き方</th><th>見える記録</th></tr></thead>
+      <tbody>
+        <tr><td>ブラウザ</td><td><kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>I</kbd> → Network<span class="small">「Preserve log」に✓</span></td><td>記録1</td></tr>
+        <tr><td>Webサーバー</td><td><code>docker compose up</code> の画面</td><td>記録2</td></tr>
+        <tr><td>DB</td><td>ブラウザで <code>localhost:5555</code>（Prisma Studio）</td><td>記録3</td></tr>
+      </tbody>
+    </table>
+    <p class="small">sakura でログインして1件投稿。記録1〜3と同じものが見えたら、ワークシートの5番に✓</p>
+    <aside class="notes">午前は僕の記録を信じてもらうしかなかったので、ここで自分の目で確かめてください。Networkは、Preserve logにチェックを入れておかないと、302で次のページに移ったときにPOSTの記録が消えます。セッションIDの値は、人によって違うはずです。同じだったら、それはそれで大問題なので教えてください。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">テスト：プログラムに、プログラムを確かめさせる</h2>
+    <div class="pair">
+      <div class="panel">
+        <h3 class="ph">人の手で確かめる</h3>
+        <ul class="list">
+          <li>ブラウザを開いて、ログインして、画面を目で見る</li>
+          <li>直すたびに、同じ手順をくり返す</li>
+          <li>見落とすことがある</li>
+        </ul>
+      </div>
+      <div class="panel hl">
+        <h3 class="ph">テストで確かめる</h3>
+        <ul class="list">
+          <li>コマンド1つで、12個の確認が5秒ほどで終わる</li>
+          <li>何回でも、同じように確かめられる</li>
+          <li>落ちたら、どこが期待と違うかを教えてくれる</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small">「こう動くはず」を、先にコードで書いておく。直したあとに、前は動いていた所を壊していないかも確かめられる</p>
+    <aside class="notes">自動テストは、Q3では出てこなかったので、今日が初めてだと思います。テストといっても学校の試験ではなくて、「このページを開いたら、この文字が出るはず」という期待をコードで書いておいて、プログラムに確かめさせる仕組みです。この教材には、最初からテストが12個入っています。来週からは、穴を直したら、直ったことをテストで示してもらいます。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">テストの読み方</h2>
+    <div class="pair l">
+      <div class="win tight">
+        <div class="bar"><i></i><i></i><i></i><span class="t">app/test/pages.test.js（一部）</span></div>
+<div class="code"><span class="k">describe</span>(<span class="s">"トップページ（作品一覧）"</span>, () =&gt; {
+  <span class="k">it</span>(<span class="s">"公開中の作品のタイトルと作者名が並ぶ"</span>, <span class="k">async</span> () =&gt; {
+    <span class="k">const</span> res = <span class="k">await</span> request(app)
+      .get(<span class="s">"/"</span>).expect(<span class="s">200</span>);
+
+    expect(res.text).toContain(<span class="s">"杉の端材でつくるスツール"</span>);
+    expect(res.text).toContain(<span class="s">"山田さくら"</span>);
+  });
+});</div>
+      </div>
+      <dl class="facts readt">
+        <dt><code>describe</code></dt><dd>何についてのテストか<span class="small">見出しのようなもの</span></dd>
+        <dt><code>it</code></dt><dd>確かめることを1つ、日本語で</dd>
+        <dt><code>get("/")</code></dt><dd>ブラウザの代わりに、GET / を送る</dd>
+        <dt><code>expect(200)</code></dt><dd>ステータスが 200 のはず</dd>
+        <dt><code>toContain</code></dt><dd>返ってきた HTML に、この文字が入っているはず</dd>
+      </dl>
+    </div>
+    <aside class="notes">上から読むと、「トップページについて」「公開中の作品のタイトルと作者名が並ぶ、ことを確かめる」と、日本語の文になるように書いてあります。中身は、ブラウザの代わりに GET / を送って、返ってきた HTML に作品名と作者名が入っているかを見ているだけです。expect は「こうなっているはず」、toContain は「この文字を含んでいるはず」という意味です。午前の記録1で見た GET と 200 が、ここにもそのまま出てきます。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">通ったとき、落ちたとき</h2>
+    <div class="pair">
+      <div class="win tight">
+        <div class="bar"><i></i><i></i><i></i><span class="t">全部通った</span></div>
+<pre class="sh"><span class="ps">$</span> <span class="cm">docker compose exec app npm test</span>
+ <span class="ok">✓</span> test/works.test.js (6 tests)
+ <span class="ok">✓</span> test/auth.test.js (4 tests)
+ <span class="ok">✓</span> test/pages.test.js (2 tests)
+
+   Tests  <span class="ok">12 passed</span> (12)</pre>
+      </div>
+      <div class="win tight">
+        <div class="bar"><i></i><i></i><i></i><span class="t">1つ落ちた（作者名を画面から消した場合）</span></div>
+<pre class="sh"> <span class="ng">×</span> 公開中の作品のタイトルと作者名が並ぶ
+
+ <span class="ng">FAIL</span> test/pages.test.js
+<span class="ng">AssertionError</span>: expected '&lt;!doctype html&gt;…'
+  to contain <span class="y">'山田さくら'</span>
+ ❯ test/pages.test.js:<span class="y">17</span>:22
+
+   Tests  <span class="ng">1 failed</span> | <span class="ok">1 passed</span> (2)</pre>
+      </div>
+    </div>
+    <p class="small">落ちたら読む所は3つ：<b>どの <code>it</code> が落ちたか</b>・<b>何を期待していたか</b>（to contain の後ろ）・<b>テストの何行目か</b></p>
+    <aside class="notes">右は、試しにトップページから作者名を消してみたときの出力です。赤い×が付いた行が、落ちた it の文です。AssertionError の行は、「返ってきた HTML が、山田さくら を含んでいるはずだったのに、含んでいなかった」と読みます。最後の数字はテストファイルの行番号なので、そこを開けば、何を確かめていたテストかが分かります。このあとの演習で、同じ読み方をしてもらいます。</aside>
+  </section>
+
+  <section class="slide exercise">
+    <div class="ex-head"><span class="badge">午後の演習 1</span><h2>文言を1か所変えて、テストで確かめる</h2></div>
+    <div class="pair l">
+      <ol class="task">
+        <li>テストを動かし、全部通ることを見る</li>
+        <li>トップの見出し「みんなの作品」を<br>「神山 作品ギャラリー」に変える<span class="small"><code>app/views/index.ejs</code></span></li>
+        <li>もう一度テストを動かす<span class="small">結果がどう変わるか、予想してから</span></li>
+        <li>どちらを直すべきか決めて、全部通す</li>
+      </ol>
+      <div class="panel">
+        <dl class="facts">
+          <dt>時間</dt><dd>20分</dd>
+          <dt>テスト</dt><dd><code>docker compose exec app npm test</code></dd>
+          <dt>手順書</dt><dd>午後の手順書 2</dd>
+        </dl>
+      </div>
+    </div>
+    <aside class="notes">作品展向けに、トップの見出しを変えることになった、という設定です。変えるのは1行なんですが、たぶんテストが1つ落ちます。落ちたときに、コードを戻すのか、テストを直すのか、どちらが正しいかを考えてもらうのがこの演習の本体です。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">テストが落ちた。どっちを直す？</h2>
+    <div class="dd">
+      <div class="col do"><h3>テストを直してよいとき</h3><ul><li>仕様が変わった</li><li>テストが古い仕様を書いている</li><li>直した理由を説明できる</li></ul></div>
+      <div class="col dont"><h3>コードを直すべきとき</h3><ul><li>仕様は変わっていない</li><li>通すためだけにテストを消す・緩める</li><li>理由は「赤いから」</li></ul></div>
+    </div>
+    <aside class="notes">今回は仕様が変わったので、テストを新しい仕様に合わせるのが正解です。ただ、来週からはここが逆になります。止めるべき操作が通ってしまうのを直すので、テストを緩めて通したら、それは直したことになりません。AIに「テストを通して」と頼むと、テストの方を書き換えてくることがあるので、そこは毎回見てください。</aside>
+  </section>
+
+  <section class="slide exercise">
+    <div class="ex-head"><span class="badge">午後の演習 2</span><h2>配布物に紛れた、ダミーの鍵を探す</h2></div>
+    <div class="pair l">
+      <ol class="task">
+        <li>通知設定で「テスト通知を送る」を押す</li>
+        <li>Network で、送ったリクエストを開く</li>
+        <li>鍵らしき値を見つけたら、どのファイルから来たか探す</li>
+        <li>ログアウトして、トップページのソースにもあるか確かめる<span class="small"><kbd>Cmd</kbd>+<kbd>Opt</kbd>+<kbd>U</kbd></span></li>
+      </ol>
+      <div class="panel">
+        <dl class="facts">
+          <dt>時間</dt><dd>15分</dd>
+          <dt>形式</dt><dd>ペア</dd>
+          <dt>手順書</dt><dd>午後の手順書 3</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="small">鍵は教材用の架空のもの。教材環境の外では使えません</p>
+    <aside class="notes">鍵といっても、教材用に作った架空のものです。模擬通知サービスに通知を頼むときに使う合言葉、くらいに思ってください。見つけたら、どのファイルに書いてあって、なぜブラウザから見えてしまうのかまで説明できるところを目指してください。</aside>
+  </section>
+
+  <section class="slide versus">
+    <h2 class="title">テンプレートに書き出した値は、ソースで誰でも読める</h2>
+    <div class="cols">
+      <div class="col bad"><h3><code>&lt;%= %&gt;</code> でページに書いた値</h3><ul><li>HTML の一部としてブラウザに配られる</li><li>画面に出ていなくても、ソースには残る</li><li>つまり、誰でも読める</li></ul></div>
+      <div class="mid">→</div>
+      <div class="col good"><h3>サーバーの中だけで使う値</h3><ul><li><code>routes/</code> や <code>lib/</code> の処理の中で使う</li><li>ページには書き出さない</li><li>鍵はこっちに置く</li></ul></div>
+    </div>
+    <aside class="notes">サーバーの環境変数は、それだけならブラウザには届きません。ただ、テンプレートに渡して書き出した瞬間に、HTMLの一部として配られます。今回の鍵は、画面のどこにも表示されていないbodyタグの属性に入っていたので、隠れているように見えるんですが、ログインしていない人のトップページにまで入っています。見えないから安心、と思ってしまうのが凶悪なところです。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">この設定値は、ページに書き出してよい？</h2>
+    <div class="fill-lines">
+      <p><code>APP_TITLE</code>（アプリ名） <span class="blank frag">書き出してよい</span></p>
+      <p><code>NOTIFY_PUBLIC_URL</code>（通知の接続先） <span class="blank frag">書き出してよい</span></p>
+      <p><code>NOTIFY_API_KEY</code>（通知の鍵） <span class="blank frag">サーバーだけ</span></p>
+      <p><code>DATABASE_URL</code>（DBの接続先とパスワード） <span class="blank frag">サーバーだけ</span></p>
+    </div>
+    <p class="small">ワークシートの6番。どれも <code>compose.yaml</code> に並んでいる。迷ったら「知られたら、誰が何をできるか」で考える</p>
+    <aside class="notes">判断の軸は、知られたら何ができてしまうかです。アプリ名は画面に出ているので、知られても何も起きません。通知の鍵を知られると、誰でもこのアプリになりすまして通知を送れてしまいます。通知の接続先URLは、知られても鍵がなければ送れないので、僕は渡してよい側に入れています。ここは意見が分かれてもいいところです。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">早く終わったら：鍵をサーバーに移した版で確かめる</h2>
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><span class="t">ターミナル</span></div>
+<pre class="sh"><span class="ps">$</span> <span class="cm">docker compose down</span>
+<span class="ps">$</span> <span class="cm">git switch week01-extra</span>
+<span class="ps">$</span> <span class="cm">docker compose up --build</span>
+<span class="o">（別のターミナルで）</span>
+<span class="ps">$</span> <span class="cm">curl -s http://localhost:3000/ | grep -c kmym_ntf</span>
+<span class="o">（何が出る？ week01 では何が出た？）</span></pre>
+    </div>
+    <p class="small">鍵が消えたことと、テスト通知が<b>今まで通り届くこと</b>の両方を確かめる</p>
+    <aside class="notes">発展課題です。鍵をブラウザから消しただけだと、テスト通知が送れなくなっているかもしれません。止めるべきものが止まって、通るべきものが通る、の両方を見てください。オリエンテーションで言った「確かめる」の練習です。</aside>
+  </section>
+
+  <section class="slide">
+    <h2 class="title">最後に、提出票を書く</h2>
+    <div class="cards">
+      <div class="card"><span class="num">1</span><h3>原因</h3><p>鍵はどこにあって、なぜブラウザから見えたか。</p></div>
+      <div class="card"><span class="num">2</span><h3>修正</h3><p>どこに移すべきか。直していなければ、直すならどうするか。</p></div>
+      <div class="card"><span class="num">3</span><h3>確認</h3><p>何を見て、そう言えるか。コマンドと結果。</p></div>
+    </div>
+    <p class="small">今日は練習。次回までに直すとよい点を1つ返します</p>
+    <aside class="notes">今日は練習なので、全部埋まらなくても大丈夫です。一番見たいのは3つ目の確認です。「直したはず」ではなく、何を見てそう言えるのかを書いてください。第7回のレポートも、同じ3つの観点で見ます。</aside>
+  </section>
+
+  <section class="slide summary">
+    <h2 class="title">そういうわけで、次にやること</h2>
+    <ol class="points">
+      <li>午前の図と表は、来週も使う<span class="small">「どこで起きて、どこで直すか」を毎週ここで考える</span></li>
+      <li>来週は第2回 認可漏れ（IDOR）<span class="small">ログイン済みなら、他人の下書きも読めてよい？</span></li>
+    </ol>
+    <div class="closing">今日、DBの中で見た「下書き」を覚えておいてください。<span class="small">来週の主役です</span></div>
+    <aside class="notes">今日はここまでです。DBの中で、下書きも公開作品も同じテーブルに入っていたのを覚えておいてください。来週は、その下書きが誰にまで読めてしまうか、という話をします。お疲れさまでした。</aside>
+  </section>
+
+  <section class="slide qa">
+    <p class="big">Q&amp;A</p>
+    <p>なんでも聞いてください</p>
+  </section>
+
+</main>
+
+<nav class="ctrl" aria-label="スライド操作">
+  <button type="button" id="ctrl-prev" aria-label="前へ">←</button>
+  <span id="ctrl-pg">1 / 1</span>
+  <button type="button" id="ctrl-next" aria-label="次へ">→</button>
+  <button type="button" id="ctrl-ov" aria-label="一覧">一覧</button>
+</nav>
+<script src="../kit/js/slides.js"></script>
+</body>
+</html>
