@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1回 午後の手順書｜WebプログラミングⅠ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/handout.css">
+<script src="../assets/handout.js" defer></script>
+</head>
+<body data-store="w01-handson">
+
+<div class="topbar">
+  <span class="course">WebプログラミングⅠ　第1回 午後の手順書</span>
+  <a class="btn" href="worksheet.html">ワークシート</a>
+  <a class="btn" href="submission.html">提出票</a>
+  <button type="button" class="btn quiet" data-action="print">印刷・PDF</button>
+</div>
+
+<main class="page">
+  <header>
+    <p class="eyebrow">WEBプログラミングⅠ ・ 第1回 導入・HTTP・CIA</p>
+    <h1>動かして、1か所直す</h1>
+    <p>午後は、自分のPCで作品投稿アプリを動かします。書き込むところは、<a href="worksheet.html">ワークシート</a>の 5 番と 6 番です。</p>
+    <p class="note">この教材の中のデータ・パスワード・鍵は、すべて教材用の架空のものです。試してよいのは、この教材環境の中だけです。</p>
+    <nav class="toc" aria-label="目次">
+      <ol>
+        <li><a href="#s1">起動して、午前の記録を確かめる</a><span class="t">13:30〜・25分</span></li>
+        <li><a href="#s2">文言を1か所変えて、テストで確かめる</a><span class="t">13:55〜・20分</span></li>
+        <li><a href="#s3">配布物に紛れた、ダミーの鍵を探す</a><span class="t">14:15〜・30分</span></li>
+        <li><a href="#s4">発展：鍵をサーバーに移した版で確かめる</a><span class="t">早く終わったペア</span></li>
+        <li><a href="#s5">提出票を書く</a><span class="t">14:45〜・15分</span></li>
+        <li><a href="#docker">Docker のコマンド早見表</a></li>
+        <li><a href="#trouble">困ったとき</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <!-- ===== 1 ===== -->
+  <h2 id="s1"><span class="no">1</span>起動して、午前の記録を確かめる<span class="when">13:30〜・25分</span></h2>
+
+  <h3>1-1. 起動する</h3>
+  <p>Docker Desktop を起動してから、ターミナルで次を実行します。Docker Desktop をまだ入れていない人は、先に「<a href="docker-setup.html">Docker Desktop の準備</a>」を済ませてください。Docker を使うのが初めての人は、<a href="#docker">コマンド早見表</a>も見てください。</p>
+  <div class="code" data-copy><div class="bar">ターミナル</div><pre>git clone https://github.com/umisama/WebProgrammingI-app.git works-app
+cd works-app
+git switch week01
+docker compose up --build</pre></div>
+  <p>初回はイメージのダウンロードがあるので、数分かかります。次の行が出たら起動できています。このターミナルは開いたままにしてください。</p>
+  <div class="code"><div class="bar">こう出れば OK</div><pre>[app] http://localhost:3000 で待ち受けています</pre></div>
+  <p>ブラウザで <a href="http://localhost:3000" target="_blank" rel="noopener">http://localhost:3000</a> を開いて、作品の一覧が出れば OK です。</p>
+  <div class="note soft">
+    <p>赤い文字のエラーが出て止まったら、手を挙げてください。よくあるのは「Docker Desktop が起動していない」と「ポートが使われている（<code>port is already allocated</code>）」の2つです。</p>
+  </div>
+
+  <h3>1-2. ログインする</h3>
+  <p>右上の「ログイン」から入ります。利用者はすべて架空です。</p>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>ログインID</th><th>パスワード</th><th>名前</th></tr>
+      <tr><td><code>sakura</code></td><td><code>sakura2026</code></td><td>山田さくら</td></tr>
+      <tr><td><code>ren</code></td><td><code>ren2026</code></td><td>佐藤れん</td></tr>
+      <tr><td><code>hana</code></td><td><code>hana2026</code></td><td>鈴木はな</td></tr>
+    </table>
+  </div>
+
+  <h3>1-3. 午前の記録と同じものを見る</h3>
+  <p><code>sakura</code> でログインして、作品を1件投稿してください。投稿する前に開発者ツールを開いて、Network タブの<b>「Preserve log（ログを保持）」にチェック</b>を入れておくのがコツです。チェックしないと、302 で次のページへ移ったときに、送った POST の記録が消えてしまいます。</p>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>どこ</th><th>開き方</th><th>見える記録</th></tr>
+      <tr><td>ブラウザ</td><td><kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>I</kbd> → Network → 「Doc」で絞り込む</td><td>記録1</td></tr>
+      <tr><td>Webサーバー</td><td><code>docker compose up</code> したターミナル</td><td>記録2</td></tr>
+      <tr><td>DB</td><td>ブラウザで <code>http://localhost:5555</code>（Prisma Studio）</td><td>記録3</td></tr>
+    </table>
+  </div>
+  <p>Network には <code>works</code>（POST、302）と <code>7</code>（GET、200）の2行が並ぶはずです。<code>works</code> を開くと、Headers に Cookie と Location、Payload にフォームの中身が見えます。</p>
+  <p>Prisma Studio では、左の一覧の <code>Work</code> を押すと作品の表が出ます。<code>Session</code> と <code>User</code> も同じように開けます。表のマスは、クリックすると書き換えられてしまうので、今日は見るだけにしてください。うっかり変えてしまったら、下の「困ったとき」の方法で初期データに戻せます。</p>
+  <p>見えたら、<a href="worksheet.html">ワークシート</a>の 5 番に ✓ を付けてください。</p>
+
+  <!-- ===== 2 ===== -->
+  <h2 id="s2"><span class="no">2</span>文言を1か所変えて、テストで確かめる<span class="when">13:55〜・20分</span></h2>
+  <p>学内作品展に向けて、トップページの見出しを変えることになりました。</p>
+  <div class="spec">
+    <b>仕様の変更</b>トップページの見出しを「みんなの作品」から「神山 作品ギャラリー」に変える。<br>
+    上のメニューの「みんなの作品」リンクは、そのままにする。
+  </div>
+
+  <h3>2-1. 変える前に、テストを動かす</h3>
+  <p>テストは、「このページを開いたら、この文字が出るはず」という期待をコードで書いておき、プログラムに確かめさせる仕組みです。この教材には、最初から12個のテストが入っています（<code>app/test/</code> の中）。</p>
+  <p><code>docker compose up</code> したまま、<b>別のターミナル</b>で次を実行します。</p>
+  <div class="code" data-copy><div class="bar">別のターミナル</div><pre>docker compose exec app npm test</pre></div>
+  <p><code>Tests  12 passed (12)</code> と出れば、今のコードはテストを全部通っています。</p>
+
+  <h3>2-2. 見出しを変える</h3>
+  <p>見出しがどのファイルに書いてあるかを探して、手元のエディタで書き換えてください。保存してブラウザを再読み込みすると、表示が変わるはずです。</p>
+  <p class="aside">ヒント：画面のテンプレートは <code>app/views/</code> の中にあります。</p>
+
+  <h3>2-3. もう一度テストを動かす</h3>
+  <p><b>動かす前に、結果を予想してください。</b>全部通るでしょうか、落ちるでしょうか。</p>
+  <div class="code" data-copy><div class="bar">別のターミナル</div><pre>docker compose exec app npm test</pre></div>
+  <p>落ちたテストがあったら、<code>AssertionError</code> の行を読んで、テストが何を期待していて、実際のページに何が入っていたかを確かめてください。そのテストが書いてあるファイルも開いてみてください（<code>app/test/</code> の中）。</p>
+
+  <h3>2-4. どちらを直すか決めて、全部通す</h3>
+  <p>テストが落ちたとき、直し方は2つあります。</p>
+  <ul>
+    <li>コードを元に戻す</li>
+    <li>テストを新しい仕様に合わせる</li>
+  </ul>
+  <p>今回はどちらが正しいでしょうか。理由をペアで話してから直し、テストが全部通るところまで進めてください。</p>
+  <p class="aside">＃ 来週からは逆の場面が増えます。「止めるべき操作が通ってしまう」のを直すので、テストを緩めて通したら、それは直したことになりません。</p>
+
+  <!-- ===== 3 ===== -->
+  <h2 id="s3"><span class="no">3</span>配布物に紛れた、ダミーの鍵を探す<span class="when">14:15〜・30分</span></h2>
+  <p>この教材には、ブラウザから見えてはいけない「鍵」が1つ紛れ込んでいます。鍵といっても教材用の架空のもので、模擬通知サービスに「通知を送って」と頼むときの合言葉です。</p>
+
+  <h3>3-1. テスト通知を送る</h3>
+  <ol>
+    <li><code>sakura</code> でログインして、右上の「通知設定」を開く</li>
+    <li>開発者ツールの Network タブを開いておく（今度は「All」か「Fetch/XHR」で絞り込む）</li>
+    <li>「テスト通知を送る」を押す</li>
+    <li>別のタブで <a href="http://localhost:4100" target="_blank" rel="noopener">http://localhost:4100</a> を開き、テスト通知が届いていることを確かめる</li>
+  </ol>
+
+  <h3>3-2. 鍵を探す</h3>
+  <p>Network タブで、いま送ったリクエストを探して開いてください。Headers（ヘッダー）と Payload（ボディ）のどこかに、合言葉らしき値があるはずです。見つけたら、次の2つを確かめてください。</p>
+  <ul>
+    <li>その値は、<code>app/</code> の中のどのファイルを通って、ページに入ったか</li>
+    <li>その値を、送るときに使っている JS はどれか（<code>app/public/</code> の中）</li>
+  </ul>
+  <p class="aside">ヒント：値そのものは <code>compose.yaml</code> に書いてあります。そこから、どのファイルがその値を読んでいるかをたどってください。</p>
+
+  <h3>3-3. ログインしていない人にも届いているか確かめる</h3>
+  <p>ログアウトして、トップページのソースを開きます（<kbd>Cmd</kbd> + <kbd>Option</kbd> + <kbd>U</kbd>）。<kbd>Cmd</kbd> + <kbd>F</kbd> で、見つけた値を検索してください。ターミナルからも確かめられます。</p>
+  <div class="code" data-copy><div class="bar">別のターミナル（&lt;見つけた値&gt; を書き換えて実行）</div><pre>curl -s http://localhost:3000/ | grep -c "&lt;見つけた値&gt;"</pre></div>
+  <p><code>grep -c</code> は、見つかった行の数を出します。0 でなければ、ログインしていない誰にでも配られているということです。</p>
+
+  <h3>3-4. 設定値を仕分ける</h3>
+  <p><a href="worksheet.html">ワークシート</a>の 6 番を埋めてください。<code>compose.yaml</code> の <code>app:</code> の <code>environment:</code> を開いて、どこに何が書いてあるか見てみてください。</p>
+  <p class="aside">迷ったら「その値を知られたら、誰が何をできるか」で考えてください。</p>
+
+  <!-- ===== 4 ===== -->
+  <h2 id="s4"><span class="no">4</span>発展：鍵をサーバーに移した版で確かめる<span class="when">早く終わったペア</span></h2>
+  <p><code>week01-extra</code> ブランチは、テスト通知を<b> Webサーバーから</b>送るように変えた版です。鍵はページに書き出さなくなり、サーバーの中だけで使います。</p>
+  <p><code>docker compose up</code> したターミナルで <kbd>Ctrl</kbd> + <kbd>C</kbd> を押して止めてから、次を実行します。</p>
+  <div class="code" data-copy><div class="bar">ターミナル</div><pre>docker compose down
+git switch week01-extra
+docker compose up --build</pre></div>
+  <p class="aside">2 で変えた見出しとテストは、切り替えたあとも残ります（<code>week01-extra</code> はそのファイルを変えていないため）。</p>
+  <p>次の<b>両方</b>を確かめてください。</p>
+  <ul class="checks">
+    <li><label><input type="checkbox" name="x1">止まるべきもの：トップページのソースに、鍵が入っていない（3-3 と同じ手順）</label></li>
+    <li><label><input type="checkbox" name="x2">通るべきもの：「テスト通知を送る」を押すと、今まで通り http://localhost:4100 に通知が届く</label></li>
+  </ul>
+  <p><code>week01</code> と <code>week01-extra</code> で何が変わったかは、次のコマンドで見られます。</p>
+  <div class="code" data-copy><div class="bar">別のターミナル</div><pre>git diff week01 week01-extra</pre></div>
+  <p>終わったら <code>week01</code> に戻しておいてください。</p>
+  <div class="code" data-copy><div class="bar">ターミナル</div><pre>docker compose down
+git switch week01
+docker compose up --build</pre></div>
+
+  <!-- ===== 5 ===== -->
+  <h2 id="s5"><span class="no">5</span>提出票を書く<span class="when">14:45〜・15分</span></h2>
+  <p><a href="submission.html">提出票</a>に、今日見つけた「ダミーの鍵」について書いてください。今日は練習です。全部埋まらなくても大丈夫です。一番見たいのは「確認」の欄です。</p>
+
+  <!-- ===== Docker ===== -->
+  <h2 id="docker"><span class="no">D</span>Docker のコマンド早見表</h2>
+  <p>この教材は、Webサーバー・DB・模擬通知サービス・Prisma Studio の4つを、Docker の箱（コンテナ）に入れて動かしています。どの箱を並べるかは <code>compose.yaml</code> に書いてあります。コマンドは、どれも <code>works-app</code> のフォルダで打ちます。</p>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>打つもの</th><th>何が起きる</th><th>いつ使う</th></tr>
+      <tr><td><code>docker compose up --build</code></td><td>箱を作って、全部起動する</td><td>授業のはじめ。初回は数分かかる</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>止める。データは残る</td><td>授業のおわり</td></tr>
+      <tr><td><code>docker compose exec app npm test</code></td><td>動いている app の箱の中で、テストを動かす</td><td>up したまま、別のターミナルで</td></tr>
+      <tr><td><code>docker compose ps</code></td><td>どの箱が動いているか見る</td><td>動かないとき</td></tr>
+      <tr><td><code>docker compose down -v</code></td><td>箱とデータを消す。次の up で最初の状態に戻る</td><td>どうにもならないとき</td></tr>
+    </table>
+  </div>
+  <p><code>app/</code> のファイルは、手元のエディタで書き換えて保存すれば、箱の中にもそのまま届きます。</p>
+
+  <!-- ===== 困ったとき ===== -->
+  <h2 id="trouble"><span class="no">?</span>困ったとき</h2>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>症状</th><th>やってみること</th></tr>
+      <tr><td><code>command not found: docker</code></td><td>ターミナルを閉じて、新しく開き直す（<a href="docker-setup.html#trouble">Docker Desktop の準備</a>）</td></tr>
+      <tr><td><code>Cannot connect to the Docker daemon</code></td><td>Docker Desktop を起動する</td></tr>
+      <tr><td><code>port is already allocated</code></td><td>他のアプリが 3000・4100・5555 番を使っている。そのアプリを止める</td></tr>
+      <tr><td>画面に「サーバーでエラーが起きました」</td><td><code>docker compose up</code> のターミナルにエラーが出ていないか見る</td></tr>
+      <tr><td>Prisma Studio に、投稿した作品が出てこない</td><td>表の右上の更新ボタン（丸い矢印）を押す</td></tr>
+      <tr><td>Network に POST の記録が残っていない</td><td>「Preserve log」にチェックを入れて、もう一度投稿する</td></tr>
+      <tr><td>データを最初の状態に戻したい</td><td><code>docker compose exec app npm run db:reset</code></td></tr>
+      <tr><td>どうにもならない</td><td><code>docker compose down -v</code> → <code>docker compose up --build</code>（データも初期状態に戻る）</td></tr>
+    </table>
+  </div>
+
+  <footer class="pagefoot">＃ 教材の中の鍵とパスワードは、すべて教材用の架空のものです。教材環境の外では使えません。</footer>
+</main>
+
+</body>
+</html>

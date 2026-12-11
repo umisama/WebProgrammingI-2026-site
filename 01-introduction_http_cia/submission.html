@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提出票｜WebプログラミングⅠ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/handout.css">
+<script src="../assets/handout.js" defer></script>
+</head>
+<body data-store="submission" data-store-by="week">
+
+<div class="topbar">
+  <span class="course">WebプログラミングⅠ　提出票</span>
+  <span class="saved" data-saved></span>
+  <button type="button" class="btn primary" data-action="export">書き出す</button>
+  <button type="button" class="btn" data-action="print">印刷・PDF</button>
+  <button type="button" class="btn quiet" data-action="clear">消す</button>
+</div>
+
+<main class="page">
+  <header>
+    <p class="eyebrow">WEBプログラミングⅠ ・ 第1〜6回 共通</p>
+    <h1>提出票</h1>
+    <p>第1〜6回の最後に、同じ形で書きます。第7回の個人レポートも、同じ観点（原因・修正・確認）で見ます。次の回までに直すとよい点を、1つ返します。</p>
+    <div class="form-head">
+      <label class="field"><span class="lbl">回</span>
+        <select name="week">
+          <option value="1" selected>第1回</option>
+          <option value="2">第2回</option>
+          <option value="3">第3回</option>
+          <option value="4">第4回</option>
+          <option value="5">第5回</option>
+          <option value="6">第6回</option>
+        </select>
+      </label>
+      <label class="field"><span class="lbl">名前</span><input type="text" name="name" data-keep></label>
+      <label class="field"><span class="lbl">ペアの相手</span><input type="text" name="pair"></label>
+      <label class="field"><span class="lbl">日付</span><input type="text" name="date" placeholder="12/9"></label>
+    </div>
+    <p class="note soft">書いた内容は、回ごとに分けてこのブラウザに自動で保存されます。「回」を切り替えると、その回の内容が開きます。最後に右上の「書き出す」で Markdown にして提出してください。</p>
+  </header>
+
+  <h2 data-md="対象"><span class="no">0</span>対象</h2>
+  <label class="field"><span class="lbl">今日あつかった問題を1行で</span><input type="text" name="target"></label>
+
+  <h2 data-md="1. 原因"><span class="no">1</span>原因</h2>
+  <label class="field"><span class="lbl">何が、どこにあって、なぜ問題か</span><span class="hint">ファイル名や行、画面、記録など、根拠になる場所を書いてください。</span><textarea name="cause"></textarea></label>
+
+  <h2 data-md="2. 修正"><span class="no">2</span>修正</h2>
+  <label class="field"><span class="lbl">何をどう変えたか</span><span class="hint">直していない場合は、直すならどうするかを書いてください。</span><textarea name="fix"></textarea></label>
+  <label class="field"><span class="lbl">なぜその直し方にしたか（1行）</span><input type="text" name="fixWhy"></label>
+
+  <h2 data-md="3. 確認"><span class="no">3</span>確認</h2>
+  <p>何をして、何が見えたから「直った」（または「問題がある」）と言えるのか。実行したコマンドや操作と、その結果を書いてください。</p>
+  <label class="field"><span class="lbl">止まるべきものが止まった</span><textarea name="checkStop"></textarea></label>
+  <label class="field"><span class="lbl">通るべきものが今まで通り通った</span><textarea name="checkPass"></textarea></label>
+
+  <h2 data-md="4. AIの案を使った場合"><span class="no">4</span>AIの案を使った場合</h2>
+  <p>使っていなければ「使っていない」で大丈夫です。</p>
+  <div class="tbl-wrap">
+    <table class="form">
+      <tr><th>AIの案（要約）</th><th>採用・変更・棄却</th><th>そう決めた理由になったテストや観察</th></tr>
+      <tr><td><textarea name="ai1"></textarea></td><td><select name="ai1Verdict"><option value="">—</option><option>採用</option><option>変更して採用</option><option>棄却</option></select></td><td><textarea name="ai1Why"></textarea></td></tr>
+      <tr><td><textarea name="ai2"></textarea></td><td><select name="ai2Verdict"><option value="">—</option><option>採用</option><option>変更して採用</option><option>棄却</option></select></td><td><textarea name="ai2Why"></textarea></td></tr>
+      <tr><td><textarea name="ai3"></textarea></td><td><select name="ai3Verdict"><option value="">—</option><option>採用</option><option>変更して採用</option><option>棄却</option></select></td><td><textarea name="ai3Why"></textarea></td></tr>
+    </table>
+  </div>
+
+  <h2 data-md="5. 確かめきれなかったこと"><span class="no">5</span>確かめきれなかったこと</h2>
+  <label class="field"><span class="lbl">まだ確かめていないこと、分からないままのこと</span><span class="hint">分からないことを分けて書けているのは、良いことです。</span><textarea name="unknown"></textarea></label>
+
+  <details class="example">
+    <summary>記入例（第1回の演習1「見出しの変更」の場合）</summary>
+    <p class="aside">この例は、第1回の本題（ダミーの鍵）とは別の演習で書いています。</p>
+    <dl>
+      <dt>対象</dt>
+      <dd>トップページの見出しを「神山 作品ギャラリー」に変える</dd>
+      <dt>1. 原因</dt>
+      <dd>見出しは <code>app/views/index.ejs</code> の <code>&lt;h1&gt;</code> に直接書いてある。テスト <code>app/test/pages.test.js</code> の「見出しが表示される」が、ページの HTML に古い見出し <code>&lt;h1&gt;みんなの作品&lt;/h1&gt;</code> が入っていることを期待していた。</dd>
+      <dt>2. 修正</dt>
+      <dd><code>index.ejs</code> の <code>&lt;h1&gt;</code> を「神山 作品ギャラリー」に変え、テストの期待値も <code>&lt;h1&gt;神山 作品ギャラリー&lt;/h1&gt;</code> に変えた。仕様そのものが変わったので、テストを新しい仕様に合わせるのが正しいと判断した。</dd>
+      <dt>3. 確認</dt>
+      <dd>止まるべきもの：見出しを変えただけの状態で <code>docker compose exec app npm test</code> を実行すると、<code>expected '&lt;!doctype html&gt;…' to contain '&lt;h1&gt;みんなの作品&lt;/h1&gt;'</code> で1件失敗した（テストが変更に気付けることを確認）</dd>
+      <dd>通るべきもの：テストを直したあと、同じコマンドで <code>Tests  12 passed (12)</code>。ブラウザのトップにも新しい見出しが出た。作品の一覧も今まで通り表示された</dd>
+      <dt>4. AIの案</dt>
+      <dd>使っていない</dd>
+      <dt>5. 確かめきれなかったこと</dt>
+      <dd>ほかの画面に「みんなの作品」という文言が残っていないかは、ヘッダーのリンクしか見ていない</dd>
+    </dl>
+  </details>
+</main>
+
+<dialog class="export">
+  <h2>Markdown に書き出す</h2>
+  <p>この内容を提出してください。コピーして貼り付けるか、ファイルに保存します。</p>
+  <textarea readonly></textarea>
+  <div class="row">
+    <span class="saved" data-note></span>
+    <button type="button" class="btn" data-action="download-md">ファイルに保存</button>
+    <button type="button" class="btn primary" data-action="copy-md">コピー</button>
+    <button type="button" class="btn quiet" data-action="close">閉じる</button>
+  </div>
+</dialog>
+
+</body>
+</html>

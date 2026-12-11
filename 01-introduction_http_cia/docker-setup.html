@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Desktop の準備｜WebプログラミングⅠ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/handout.css">
+<script src="../assets/handout.js" defer></script>
+</head>
+<body data-store="w01-docker-setup">
+
+<div class="topbar">
+  <span class="course">WebプログラミングⅠ　Docker Desktop の準備</span>
+  <a class="btn" href="handson.html">午後の手順書</a>
+  <button type="button" class="btn quiet" data-action="print">印刷・PDF</button>
+</div>
+
+<main class="page">
+  <header>
+    <p class="eyebrow">WEBプログラミングⅠ ・ Q4 の準備</p>
+    <h1>Docker Desktop の準備</h1>
+    <p>Q4 では、作品投稿アプリを Docker で動かします。そのために、自分の Mac に Docker Desktop を入れておきます。入れるのは最初の1回だけです。</p>
+    <nav class="toc" aria-label="目次">
+      <ol>
+        <li><a href="#what">Docker Desktop とは</a></li>
+        <li><a href="#install">入れる</a></li>
+        <li><a href="#check">入ったか確かめる</a></li>
+        <li><a href="#daily">毎回の授業での使い方</a></li>
+        <li><a href="#trouble">困ったとき</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <!-- ===== 1 ===== -->
+  <h2 id="what"><span class="no">1</span>Docker Desktop とは</h2>
+  <p>この授業のアプリは、Webサーバー・DB・模擬通知サービス・Prisma Studio の4つでできています。Docker は、この4つをそれぞれ箱（コンテナ）に入れて動かす仕組みです。箱の中に Node.js や PostgreSQL が入っているので、自分の Mac にそれらを入れる必要はありません。</p>
+  <p>ただ、箱は Mac の上で直接は動きません。Docker Desktop は、Mac の中に小さな Linux を用意して、その中で箱を動かすアプリです。ターミナルで打つ <code>docker</code> コマンドは、Docker Desktop に「箱を動かして」と頼んでいるだけです。</p>
+  <div class="note">
+    <p>なので、<b>Docker Desktop を起動していないと、<code>docker</code> コマンドは何も動きません。</b>授業のはじめに、まず Docker Desktop を開いてください。</p>
+  </div>
+
+  <!-- ===== 2 ===== -->
+  <h2 id="install"><span class="no">2</span>入れる</h2>
+
+  <h3>2-1. Mac のチップを確かめる</h3>
+  <p>画面左上の Apple メニュー →「この Mac について」を開きます。「チップ」の欄が <b>Apple M1・M2・M3…</b> なら Apple Silicon です。学校の Mac は、たぶんすべて Apple Silicon です。</p>
+
+  <h3>2-2. ダウンロードする</h3>
+  <p><a href="https://docs.docker.com/desktop/setup/install/mac-install/" target="_blank" rel="noopener">Docker の公式ページ</a>から、<b>Docker Desktop for Mac with Apple silicon</b> をダウンロードします。<code>Docker.dmg</code> というファイルが落ちてきます。</p>
+  <div class="note soft">
+    <p>ファイルが大きいので、教室で全員が一斉にダウンロードすると時間がかかります。できれば授業の前に済ませておいてください。</p>
+  </div>
+
+  <h3>2-3. アプリケーションに入れる</h3>
+  <p>ダウンロードした <code>Docker.dmg</code> をダブルクリックで開きます。出てきたウインドウで、クジラのアイコンを「Applications」フォルダへドラッグします。</p>
+
+  <h3>2-4. 開く</h3>
+  <p>Finder の「アプリケーション」から Docker を開きます。「インターネットからダウンロードされたアプリケーションです。開いてもよろしいですか？」と聞かれたら「開く」を押します。</p>
+
+  <h3>2-5. 最初の画面を進める</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>出てくる画面</th><th>押すもの</th></tr>
+      <tr><td>利用規約（Docker Subscription Service Agreement）</td><td><b>Accept</b>。教育目的なら無料で使えます</td></tr>
+      <tr><td>設定の選び方（Use recommended settings / Use advanced settings）</td><td><b>Use recommended settings</b> → Finish。Mac のパスワードを聞かれたら入れる。新しい版では、この画面は出ません</td></tr>
+      <tr><td>サインイン</td><td>しなくてよい。Skip（スキップ）を押す</td></tr>
+      <tr><td>アンケート</td><td>答えなくてよい。Skip を押す</td></tr>
+    </table>
+  </div>
+  <p>画面の上のメニューバーに、クジラのアイコンが出ていれば起動しています。Docker Desktop のウインドウの左下が <b>Engine running</b>（緑）になるまで待ってください。</p>
+
+  <!-- ===== 3 ===== -->
+  <h2 id="check"><span class="no">3</span>入ったか確かめる</h2>
+  <p>ターミナルを<b>新しく開いて</b>から、次を実行します。入れる前から開いていたターミナルは、<code>docker</code> コマンドを知らないことがあります。</p>
+  <div class="code" data-copy><div class="bar">ターミナル</div><pre>docker version</pre></div>
+  <p><code>Client:</code> と <code>Server: Docker Desktop</code> の2つが出れば、ターミナルと Docker Desktop がつながっています。<code>Server</code> の所でエラーが出たら、Docker Desktop が起動していません。</p>
+  <div class="code" data-copy><div class="bar">ターミナル</div><pre>docker run hello-world</pre></div>
+  <p>少し待って <code>Hello from Docker!</code> と出れば、箱を動かせています。これで準備はおわりです。</p>
+
+  <!-- ===== 4 ===== -->
+  <h2 id="daily"><span class="no">4</span>毎回の授業での使い方</h2>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>いつ</th><th>やること</th></tr>
+      <tr><td>はじめ</td><td>Docker Desktop を開き、左下が Engine running になるまで待つ。それから <code>docker compose up --build</code></td></tr>
+      <tr><td>おわり</td><td><code>up</code> したターミナルで <kbd>Ctrl</kbd> + <kbd>C</kbd>。<kbd>Cmd</kbd> + <kbd>C</kbd> ではありません（それはコピーになるだけ）</td></tr>
+      <tr><td>おわり</td><td>メニューバーのクジラ → <b>Quit Docker Desktop</b>。ウインドウを閉じただけでは裏で動き続けて、メモリを使います</td></tr>
+    </table>
+  </div>
+  <p>授業で使うコマンドは、<a href="handson.html#docker">午後の手順書の早見表</a>にまとめてあります。</p>
+
+  <!-- ===== 困ったとき ===== -->
+  <h2 id="trouble"><span class="no">?</span>困ったとき</h2>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>症状</th><th>やってみること</th></tr>
+      <tr><td><code>command not found: docker</code></td><td>ターミナルを閉じて、新しく開き直す。それでも出るなら、Docker Desktop を一度開いたか確かめる</td></tr>
+      <tr><td><code>Cannot connect to the Docker daemon</code></td><td>Docker Desktop を開いて、Engine running になるまで待つ</td></tr>
+      <tr><td>Docker Desktop が Starting のまま進まない</td><td>メニューバーのクジラ → Restart。だめなら Mac を再起動する</td></tr>
+      <tr><td>どうにもならない</td><td>手を挙げてください</td></tr>
+    </table>
+  </div>
+</main>
+
+</body>
+</html>

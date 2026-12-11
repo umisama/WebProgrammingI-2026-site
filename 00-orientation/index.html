@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebプログラミングⅠ Q4 オリエンテーション</title>
+<!-- フォント：Webではこの行で読み込む。教室などオフラインでは下の行に差し替える -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300..900&family=Dela+Gothic+One&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap">
+<!-- <link rel="stylesheet" href="../kit/css/fonts-local.css"> -->
+<link rel="stylesheet" href="../kit/css/theme.css">
+</head>
+<body>
+
+<main class="deck"
+  data-venue="神山まるごと高専"
+  data-event="WebプログラミングⅠ"
+  data-author="Takaaki IBARAKI"
+  data-org="Takaaki IBARAKI Private Office"
+  data-year="2026">
+
+  <!-- ===== 表紙 ===== -->
+  <section class="slide cover" data-foot="off">
+    <p class="venue"><span data-var="venue"></span><span data-var="event" data-prefix=" ・ "></span></p>
+    <h1>作ったアプリ、<br><span class="accent">そのまま人に</span>使って大丈夫？</h1>
+    <p class="subtitle">Q4 オリエンテーション（たぶん、まだ大丈夫じゃない話）</p>
+    <p class="credit"><b>Created by <span data-var="author"></span></b> <span data-var="year"></span><br><span data-var="org"></span></p>
+    <aside class="notes">今日はQ4の7週間で何をやるかを、5分くらいで話します。タイトルに「たぶん」と付けたのは、皆さんのアプリを僕はまだ見ていないからです。</aside>
+  </section>
+
+  <!-- ===== 自己紹介 ===== -->
+  <section class="slide profile">
+    <img class="photo" src="../kit/assets/profile-formal.jpg" alt="茨木隆彰">
+    <div class="photo-band"></div>
+    <p class="aka">ABOUT ME</p>
+    <h2>茨木 隆彰<small>a.k.a うみさま</small></h2>
+    <p class="role">情報科学技術者（含：情報セキュリティ）<br>元イケメン高専生。現実と鏡を直視しない事に定評がある。</p>
+    <p class="block-h">現在の所属</p>
+    <div class="affil">
+      <span>茨木隆彰事務所</span><span>代表技術者</span>
+      <span>株式会社セブンセンスマーケティング</span><span>執行役員</span>
+      <span>株式会社越後鉄工所</span><span>参与</span>
+      <span>京都デザイン＆テクノロジー専門学校</span><span>講師</span>
+    </div>
+    <p class="block-h">仕事と特技</p>
+    <div class="tags"><span>ソフトウェア技術</span><span>情報セキュリティ</span><span>技術営業</span><span>技術経営</span></div>
+    <aside class="notes">茨木です。うみさまと呼ばれています。普段はソフトウェアと情報セキュリティの仕事をしていて、専門学校でも教えています。僕も高専生でした。3行目は流してください。</aside>
+  </section>
+
+  <!-- ===== Q4の問い ===== -->
+  <section class="slide statement">
+    <p>自分のアプリを人に使ってもらうとき、<br><span class="accent">どの情報を誰に見せ、<br>どの操作を許してよいか</span>。</p>
+    <p class="sub">Q4の7週間は、この判断をコードとテストで示す練習。</p>
+    <aside class="notes">Q4を通しての問いはこれ1つです。毎回のテーマはバラバラに見えますが、全部この問いのどこかに当たります。</aside>
+  </section>
+
+  <!-- ===== 題材 ===== -->
+  <section class="slide">
+    <h2 class="title">題材は作品投稿アプリ。毎週、別の機能に穴がある</h2>
+    <div class="feat">
+      <div class="ft"><span class="ic">鍵</span><h3>ログイン</h3><p>第5回：ログアウトしたら終わる？</p></div>
+      <div class="ft"><span class="ic">下</span><h3>下書き・公開</h3><p>第2回：他人の下書きが読める？</p></div>
+      <div class="ft"><span class="ic">言</span><h3>コメント</h3><p>第3回：文字がHTMLとして動く？</p></div>
+      <div class="ft"><span class="ic">探</span><h3>作品検索</h3><p>第4回：検索語がSQLの一部に？</p></div>
+      <div class="ft"><span class="ic">知</span><h3>通知設定</h3><p>第6回：意図しない変更が通る？</p></div>
+      <div class="ft"><span class="ic">予</span><h3>公開予約</h3><p>第7回：この機能、公開してよい？</p></div>
+    </div>
+    <aside class="notes">7週間、同じアプリを触ります。Q3までと同じEJS・Express・PostgreSQLの構成で、自分のPCのDockerの中だけで動きます。穴はわざと入れてあります。毎週その回の開始版を配るので、前の週の修正が終わっていなくても次の週には参加できます。</aside>
+  </section>
+
+  <!-- ===== 7週間の流れ ===== -->
+  <section class="slide">
+    <h2 class="title">7週間、毎週ひとつの問い</h2>
+    <table class="tbl">
+      <thead><tr><th>回</th><th>テーマ</th><th>問い</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>導入・HTTP・CIA</td><td>投稿は、どうやってDBまで届く？</td></tr>
+        <tr><td>2</td><td>認可漏れ（IDOR）</td><td>誰の下書きまで読めてよい？</td></tr>
+        <tr><td>3</td><td>XSS</td><td>コメントがHTMLとして動くのはなぜ？</td></tr>
+        <tr><td>4</td><td>SQLインジェクション</td><td>検索語は、どこまで「値」？</td></tr>
+        <tr><td>5</td><td>セッション管理</td><td>ログアウトは、いつ効く？</td></tr>
+        <tr><td>6</td><td>CSRF</td><td>Cookieが届けば、受け付けてよい？</td></tr>
+        <tr><td>7</td><td>総合演習</td><td>この機能、公開してよい？</td></tr>
+      </tbody>
+    </table>
+    <aside class="notes">第2〜6回で1つずつ穴を直して、第7回は追加された「公開予約」機能を出していいか、開発担当として判断します。7回分の日付は学校と調整中なので、決まりしだい伝えます。</aside>
+  </section>
+
+  <!-- ===== 1日の進め方 ===== -->
+  <section class="slide flow">
+    <h2 class="title">午前に見つけ、午後に直す。2人1組で</h2>
+    <div class="steps">
+      <div class="step"><div class="ic">1</div><h3>予想する</h3><p>仕様を読み、何が許されるべきか</p></div>
+      <div class="step"><div class="ic">2</div><h3>見つける</h3><p>画面・記録・テストで<br>予想と違う所を</p></div>
+      <div class="step"><div class="ic">3</div><h3>直す</h3><p>原因は、ブラウザ・<br>サーバー・DBのどこ？</p></div>
+      <div class="step"><div class="ic">4</div><h3>確かめる</h3><p>通るべきは通り、止めるべきは止まる</p></div>
+    </div>
+    <aside class="notes">毎回この順番です。午前に予想と違う所を見つけて、午後に直してテストします。ペアで、午前と午後で操作役と説明役を交代します。速さは競いません。速く見つけた人より、ちゃんと確かめた人を評価します。</aside>
+  </section>
+
+  <!-- ===== 確かめた人だけ ===== -->
+  <section class="slide statement invert">
+    <p>「直った」と言えるのは、<br><span class="accent">確かめた人だけ</span>。</p>
+    <p class="sub">僕の説明も、AIの案も、テストで確かめてから信じてください。</p>
+    <aside class="notes">この授業でいちばん大事にしたいのはここです。AIは使ってOKです。ただ、貼って終わりにせず、採用するかどうかを決めたテストか観察を残してください。画面でボタンを隠しただけの「直った」は、サーバーにリクエストを直接送ればすぐばれます。</aside>
+  </section>
+
+  <!-- ===== 評価 ===== -->
+  <section class="slide">
+    <h2 class="title">評価は第7回のレポート。重点は「検証の質」</h2>
+    <table class="tbl">
+      <thead><tr><th>観点</th><th>配点</th><th>見るところ</th></tr></thead>
+      <tbody>
+        <tr><td>仕様と影響の分析</td><td class="num">25</td><td>懸念2件が、誰の何を損なうかと結び付いている</td></tr>
+        <tr><td>修正の妥当性</td><td class="num">25</td><td>原因をコードで示し、それに合った変更をしている</td></tr>
+        <tr><td>検証の質</td><td class="num">35</td><td>修正前後を比べ、解消と必要な機能の維持を示している</td></tr>
+        <tr><td>公開判断</td><td class="num">15</td><td>確認済みと未確認を分け、条件と理由を述べている</td></tr>
+      </tbody>
+    </table>
+    <p class="small">第1〜6回の最後に書く提出票（原因・修正・確認）が、その練習。</p>
+    <aside class="notes">直したかどうかより、直ったことをどう示したかに一番点を置いています。毎回の提出票は同じ観点で見て、次回までに直すとよい点を1つ返します。レポートが成績全体に占める割合は、学校と調整中です。</aside>
+  </section>
+
+  <!-- ===== 約束 ===== -->
+  <section class="slide">
+    <h2 class="title">試してよいのは、教材環境の中だけ</h2>
+    <div class="dd">
+      <div class="col do"><h3>こうする</h3><ul><li>配布した教材環境で試す</li><li>自分のアプリを見直して直す</li><li>他人の穴に気づいたら、作者か先生に知らせる</li></ul></div>
+      <div class="col dont"><h3>やめておく</h3><ul><li>他人のサイトやアプリで試す</li><li>学校のシステムで試す</li><li>見つけた穴を広める・使う</li></ul></div>
+    </div>
+    <div class="callout warn"><div class="ic">▲</div><div><h3>許可なく試すと、法律違反になりえます</h3>不正アクセス禁止法などに触れることがある。善意でも、遊びでも。</div></div>
+    <aside class="notes">ここだけは冗談抜きです。この授業で覚えた確かめ方を、許可なく他人のサイトや学校のシステムで試すと、法律に触れることがあります。試したくなったら、教材環境か自分のアプリでやってください。</aside>
+  </section>
+
+  <!-- ===== 次の一手 ===== -->
+  <section class="slide summary">
+    <h2 class="title">そういうわけで、来週から</h2>
+    <ol class="points">
+      <li>毎週ひとつ、作品投稿アプリの穴を直す<span class="small">午前に見つけ、午後に直して確かめる</span></li>
+      <li>AIの案も、テストで確かめてから使う<span class="small">「直った」と言えるのは、確かめた人だけ</span></li>
+      <li>最後に、公開してよいかを自分で判断する<span class="small">第7回のレポートで評価</span></li>
+    </ol>
+    <div class="closing">7週間、よろしくお願いします。<span class="small">分からない所は、いつでも聞いてください</span></div>
+    <aside class="notes">というわけで、来週からはこの3つです。7週間、よろしくお願いします。</aside>
+  </section>
+
+  <section class="slide qa">
+    <p class="big">Q&amp;A</p>
+    <p>なんでも聞いてください</p>
+  </section>
+
+</main>
+
+<nav class="ctrl" aria-label="スライド操作">
+  <button type="button" id="ctrl-prev" aria-label="前へ">←</button>
+  <span id="ctrl-pg">1 / 1</span>
+  <button type="button" id="ctrl-next" aria-label="次へ">→</button>
+  <button type="button" id="ctrl-ov" aria-label="一覧">一覧</button>
+</nav>
+<script src="../kit/js/slides.js"></script>
+</body>
+</html>

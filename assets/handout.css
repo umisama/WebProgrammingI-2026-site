@@ -1,0 +1,252 @@
+/* WebプログラミングⅠ 配布資料（ワークシート・手順書・提出票）の共通スタイル
+   色と書体はスライド（kamiyama-slide-design-pattern）に合わせている */
+
+:root {
+  --ink: #111111;
+  --sub: #707070;
+  --paper: #FFFFFF;
+  --paper-2: #F2F2F2;
+  --tint: #EDEDED;
+  --line: #DEDEDE;
+  --grid: #F3F3F3;
+  --night: #111111;
+  --on-night: #F5F5F5;
+  --on-night-sub: #ABABAB;
+  --leaf: #A3C2A0;
+  --sky: #A5C3DC;
+  --sand: #E6DCC6;
+  --ok: #3F7F57;
+  --font-base: "Noto Sans JP", "Yu Gothic", YuGothic, "Hiragino Sans", sans-serif;
+  --font-head: "Dela Gothic One", "Noto Sans JP", sans-serif;
+  --font-code: "JetBrains Mono", "Noto Sans JP", monospace;
+  --radius: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  font-family: var(--font-base);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.8;
+  font-feature-settings: "palt" 1;
+  letter-spacing: .02em;
+  word-break: auto-phrase;
+  line-break: strict;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---------- 上の帯 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 24px;
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.topbar .course { font-size: 13px; color: var(--sub); margin-right: auto; }
+.topbar .saved { font-size: 13px; color: var(--sub); }
+.btn {
+  font: inherit; font-size: 14px; font-weight: 700;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink);
+  cursor: pointer;
+}
+a.btn { text-decoration: none; }
+.btn:hover { background: var(--tint); }
+.btn.primary { background: var(--ink); color: var(--on-night); }
+.btn.primary:hover { background: #333; }
+.btn.quiet { border-color: var(--line); color: var(--sub); font-weight: 400; }
+
+/* ---------- 本文の枠 ---------- */
+.page {
+  max-width: 920px; margin: 32px auto 96px; padding: 48px 56px 64px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 20px;
+}
+.page > header { margin-bottom: 40px; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--sub); margin: 0 0 8px; }
+h1 {
+  font-family: var(--font-head); font-weight: 400;
+  font-size: 34px; line-height: 1.35; margin: 0 0 12px;
+}
+h2 {
+  display: flex; align-items: baseline; gap: 14px;
+  font-size: 22px; line-height: 1.4; margin: 56px 0 16px; padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+h2 .no {
+  font-family: var(--font-code); font-size: 14px; font-weight: 700;
+  background: var(--ink); color: var(--on-night);
+  padding: 2px 10px; border-radius: 6px; flex: none;
+}
+h2 .when { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--sub); flex: none; }
+h3 { font-size: 17px; margin: 32px 0 8px; }
+p { margin: 0 0 12px; }
+a { color: inherit; }
+code {
+  font-family: var(--font-code); font-size: .9em;
+  background: var(--paper-2); padding: 1px 6px; border-radius: 4px;
+}
+kbd {
+  font-family: var(--font-code); font-size: .85em;
+  border: 1px solid #BBB; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #FAFAFA;
+}
+ul, ol { margin: 0 0 12px; padding-left: 1.5em; }
+li { margin: 2px 0; }
+
+/* ---------- 注意・補足 ---------- */
+.note {
+  border-left: 4px solid var(--ink); background: var(--paper-2);
+  padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
+}
+.note.soft { border-left-color: var(--sub); }
+.note > :last-child { margin-bottom: 0; }
+.aside { color: var(--sub); }
+.spec {
+  border: 2px solid var(--ink); border-radius: var(--radius);
+  padding: 14px 18px; margin: 16px 0;
+}
+.spec b:first-child { display: inline-block; margin-right: 8px; }
+
+/* ---------- コード・記録 ---------- */
+.code {
+  position: relative;
+  background: var(--night); color: var(--on-night);
+  border-radius: var(--radius); margin: 12px 0 16px; overflow: hidden;
+}
+.code .bar {
+  font-family: var(--font-code); font-size: 12px; color: var(--on-night-sub);
+  padding: 8px 16px; background: #2A2A2A;
+}
+.code pre {
+  margin: 0; padding: 14px 16px; overflow-x: auto;
+  font-family: var(--font-code); font-size: 13.5px; line-height: 1.65;
+  white-space: pre;
+}
+.code .copy {
+  position: absolute; top: 6px; right: 8px;
+  font: inherit; font-size: 12px; color: var(--on-night);
+  background: #333; border: 1px solid #555; border-radius: 6px; padding: 2px 10px; cursor: pointer;
+}
+.code .copy:hover { background: #444; }
+.code .c { color: var(--on-night-sub); }
+.code .k { color: var(--sky); }
+.code .s { color: var(--leaf); }
+.code .y { color: #E8D9A8; }
+
+details.record { margin: 12px 0; }
+details.record > summary { cursor: pointer; font-weight: 700; }
+
+/* ---------- 表 ---------- */
+.tbl-wrap { overflow-x: auto; margin: 12px 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: var(--paper-2); font-weight: 700; }
+td.num { width: 2.5em; text-align: center; color: var(--sub); }
+/* 選ぶだけの列・✓だけの列は細くして、書く列を広くとる */
+table.form td:has(> select:only-child) { width: 1%; white-space: nowrap; }
+table.form td:has(> input[type="checkbox"]:only-child) { width: 1%; text-align: center; }
+
+/* ---------- 入力欄 ---------- */
+.field { margin: 14px 0 18px; }
+.field > .lbl { display: block; font-weight: 700; margin-bottom: 6px; }
+.field > .hint { display: block; font-size: 13px; color: var(--sub); margin: -4px 0 6px; }
+input[type="text"], textarea, select {
+  font: inherit; font-size: 15px; color: var(--ink);
+  width: 100%; padding: 8px 10px;
+  border: 1.5px solid #C8C8C8; border-radius: 8px; background: #FFFFFF;
+}
+textarea { min-height: 5.5em; resize: vertical; line-height: 1.7; overflow: hidden; }
+input[type="text"]:focus, textarea:focus, select:focus {
+  outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--tint);
+}
+td input[type="text"], td select, td textarea { padding: 5px 8px; font-size: 14px; }
+td textarea { min-height: 2.6em; }
+select { width: auto; min-width: 9em; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ink); vertical-align: -3px; }
+
+.form-head { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 16px; }
+.form-head .field { margin: 0; }
+.form-head .field > .lbl { font-size: 13px; }
+
+.checks { list-style: none; padding: 0; }
+.checks li { margin: 8px 0; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.checks input { flex: none; margin-top: 5px; }
+.cia { white-space: nowrap; width: 1%; }
+.cia label { margin-right: 8px; font-family: var(--font-code); font-weight: 700; cursor: pointer; }
+.cia label:last-child { margin-right: 0; }
+
+/* 予想の図：3つの箱と、その間を流れるもの */
+.flow {
+  display: grid; grid-template-columns: 1fr 1.25fr 1fr 1.25fr 1fr; gap: 10px; align-items: stretch;
+  margin: 16px 0;
+}
+.flow .box {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  border: 2px solid var(--ink); border-radius: var(--radius); padding: 12px 6px;
+  font-weight: 700; background: var(--paper);
+}
+.flow .box small { display: block; font-weight: 400; font-size: 12px; color: var(--sub); }
+.flow .arrows { display: grid; gap: 8px; align-content: center; }
+.flow .arrows .field { margin: 0; }
+.flow .arrows .lbl { font-size: 12.5px; font-weight: 700; margin-bottom: 2px; }
+.flow .arrows textarea { min-height: 3.4em; font-size: 13.5px; }
+
+/* ---------- 目次（手順書） ---------- */
+.toc { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px 8px; margin: 24px 0; background: var(--paper-2); }
+.toc ol { margin: 0; padding-left: 1.4em; }
+.toc li { margin: 4px 0; }
+.toc .t { color: var(--sub); font-size: 13px; margin-left: 6px; }
+
+/* ---------- 記入例 ---------- */
+details.example { border: 1px dashed #BBB; border-radius: var(--radius); padding: 12px 18px; margin: 40px 0 0; }
+details.example > summary { cursor: pointer; font-weight: 700; }
+details.example dl { margin: 12px 0 0; }
+details.example dt { font-weight: 700; margin-top: 10px; }
+details.example dd { margin: 2px 0 0 1em; }
+
+footer.pagefoot { margin-top: 56px; font-size: 13px; color: var(--sub); border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* ---------- 書き出しの確認 ---------- */
+dialog.export {
+  width: min(760px, 92vw); border: none; border-radius: 16px; padding: 24px;
+  box-shadow: 0 24px 64px rgba(0,0,0,.25);
+}
+dialog.export::backdrop { background: rgba(0,0,0,.35); }
+dialog.export h2 { margin-top: 0; }
+dialog.export textarea { font-family: var(--font-code); font-size: 13px; height: 50vh; overflow: auto; }
+dialog.export .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+
+/* ---------- スマホ・狭い画面 ---------- */
+@media (max-width: 720px) {
+  .page { margin: 0; padding: 28px 18px 48px; border: none; border-radius: 0; }
+  h1 { font-size: 26px; }
+  .form-head { grid-template-columns: 1fr 1fr; }
+  .flow { grid-template-columns: 1fr; }
+}
+
+/* ---------- 印刷 ---------- */
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  body { background: none; font-size: 11pt; }
+  .topbar, .code .copy, .no-print, dialog { display: none !important; }
+  .page { margin: 0; padding: 0; border: none; max-width: none; }
+  h2 { break-after: avoid; }
+  .code, table, .field, .flow { break-inside: avoid; }
+  .code { background: #F4F4F4; color: var(--ink); border: 1px solid var(--line); }
+  .code .bar { background: #E8E8E8; color: #555; }
+  .code .c { color: #777; } .code .k, .code .s, .code .y { color: var(--ink); }
+  .code pre { white-space: pre-wrap; word-break: break-all; }
+  details { display: block; }
+  details > summary { list-style: none; }
+  input[type="text"], textarea, select { border-color: #999; }
+  textarea { resize: none; }
+}

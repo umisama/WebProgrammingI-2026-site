@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1回 ワークシート｜WebプログラミングⅠ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/handout.css">
+<script src="../assets/handout.js" defer></script>
+</head>
+<body data-store="w01-worksheet">
+
+<div class="topbar">
+  <span class="course">WebプログラミングⅠ　第1回 ワークシート</span>
+  <span class="saved" data-saved></span>
+  <button type="button" class="btn primary" data-action="export">書き出す</button>
+  <button type="button" class="btn" data-action="print">印刷・PDF</button>
+  <button type="button" class="btn quiet" data-action="clear">消す</button>
+</div>
+
+<main class="page">
+  <header>
+    <p class="eyebrow">WEBプログラミングⅠ ・ 第1回 導入・HTTP・CIA</p>
+    <h1 data-md="第1回 ワークシート　投稿は、どうやってDBまで届く？">投稿は、どうやってDBまで届く？</h1>
+    <p>ペアで1つのワークシートを使います。説明役の人のPCで書いてください。午前と午後で役を交代します。</p>
+    <div class="form-head">
+      <label class="field"><span class="lbl">名前（説明役）</span><input type="text" name="name"></label>
+      <label class="field"><span class="lbl">ペアの相手</span><input type="text" name="pair"></label>
+      <label class="field"><span class="lbl">午前の説明役</span><input type="text" name="roleAm" placeholder="名前"></label>
+      <label class="field"><span class="lbl">午後の説明役</span><input type="text" name="rolePm" placeholder="名前"></label>
+    </div>
+    <p class="note soft">書いた内容は、このブラウザに自動で保存されます。別のPCやブラウザには引き継がれません。最後に右上の「書き出す」で Markdown にして提出してください。</p>
+  </header>
+
+  <!-- ===== 1 ===== -->
+  <h2 data-md="1. 予想する"><span class="no">1</span>予想する<span class="when">午前・10分</span></h2>
+  <p>「投稿する」ボタンを押してから、作品がDBに保存されるまで、何がどこを通るかを予想してください。<br>
+  矢印の欄に、何が流れると思うかを書き込みます。分からなくても、思いついたことを書いてみてください。</p>
+
+  <div class="flow">
+    <div class="box">ブラウザ<small>画面</small></div>
+    <div class="arrows">
+      <label class="field"><span class="lbl">→ ブラウザから送るもの</span><textarea name="p1BrowserToServer"></textarea></label>
+      <label class="field"><span class="lbl">← ブラウザに返るもの</span><textarea name="p1ServerToBrowser"></textarea></label>
+    </div>
+    <div class="box">Webサーバー<small>Express・EJS</small></div>
+    <div class="arrows">
+      <label class="field"><span class="lbl">→ DBへ送るもの</span><textarea name="p1ServerToDb"></textarea></label>
+      <label class="field"><span class="lbl">← DBから返るもの</span><textarea name="p1DbToServer"></textarea></label>
+    </div>
+    <div class="box">DB<small>PostgreSQL</small></div>
+  </div>
+
+  <label class="field"><span class="lbl">予想で、自信がないところ</span><textarea name="p1Unsure"></textarea></label>
+
+  <!-- ===== 2 ===== -->
+  <h2 data-md="2. 記録を読む"><span class="no">2</span>記録を読む<span class="when">午前</span></h2>
+  <p>山田さくら（<code>sakura</code>）でログインして、作品「竹ひごのモビール」を1件投稿したときの、実際の記録です。</p>
+
+  <div class="no-export">
+    <h3>記録1：ブラウザの開発者ツール（Network タブ）</h3>
+    <p>送ったもの（リクエスト）</p>
+    <div class="code"><div class="bar">REQUEST</div><pre><span class="k">POST /works HTTP/1.1</span>
+Host: localhost:3000
+Cookie: sid=a3961eae88ddaa19f87e328ded147ffda15d70ce12b6c9a2f2040737aa86917a
+Content-Type: application/x-www-form-urlencoded
+
+title=%E7%AB%B9%E3%81%B2…&amp;body=%E9%A2%A8%E3%81%8C…&amp;status=PUBLISHED</pre></div>
+    <p>ボディは日本語が <code>%E7%AB%B9…</code> の形に変換されて送られています。開発者ツールの Payload タブでは、読める形に戻して見せてくれます。</p>
+    <div class="code"><div class="bar">Payload</div><pre>title:  <span class="s">竹ひごのモビール</span>
+body:   <span class="s">風が吹くと、ゆっくり回ります。</span>
+status: <span class="s">PUBLISHED</span></pre></div>
+    <p>受け取ったもの（レスポンス。ヘッダーは一部省略）</p>
+    <div class="code"><div class="bar">RESPONSE</div><pre><span class="k">HTTP/1.1 302 Found</span>
+Location: /works/7</pre></div>
+    <p>ブラウザは <code>Location</code> を見て、続けて次のリクエストを自分で送りました。</p>
+    <div class="code"><div class="bar">REQUEST → RESPONSE</div><pre><span class="k">GET /works/7 HTTP/1.1</span>
+Cookie: sid=a3961eae88ddaa19f87e328ded147ffda15d70ce12b6c9a2f2040737aa86917a
+
+<span class="k">HTTP/1.1 200 OK</span>
+Content-Type: text/html; charset=utf-8
+
+&lt;!doctype html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+  …
+  &lt;title&gt;竹ひごのモビール | 神山 作品投稿アプリ&lt;/title&gt;
+  <span class="c">…（一部省略）</span></pre></div>
+
+    <h3>記録2：Webサーバーのターミナル</h3>
+    <p><code>[db]</code> は Webサーバーから DB に流れた SQL、<code>[app]</code> は Webサーバーに届いたリクエストです（SQL は一部省略）。</p>
+    <div class="code"><div class="bar">docker compose up — app</div><pre>[db]  SELECT … FROM "public"."Session" WHERE ("public"."Session"."id" = $1 AND 1=1) LIMIT $2 OFFSET $3
+[db]    params: ["a3961eae88ddaa19f87e328ded147ffda15d70ce12b6c9a2f2040737aa86917a","1","0"]
+[db]  SELECT … FROM "public"."User" WHERE "public"."User"."id" = $1 OFFSET $2
+[db]    params: [1,"0"]
+[db]  INSERT INTO "public"."Work" ("title","body","status","authorId","publishedAt","createdAt","updatedAt") VALUES ($1,$2,…,$4,$5,$6,$7) …
+[db]    params: ["竹ひごのモビール","風が吹くと、ゆっくり回ります。","PUBLISHED",1,"2026-12-08T15:16:56.970Z", …]
+<span class="y">[app] 0:16:57 POST /works → 302 /works/7 へ（sakura）</span>
+[db]  SELECT … FROM "public"."Session" WHERE ("public"."Session"."id" = $1 AND 1=1) LIMIT $2 OFFSET $3
+[db]    params: ["a3961eae88ddaa19f87e328ded147ffda15d70ce12b6c9a2f2040737aa86917a","1","0"]
+[db]  SELECT … FROM "public"."User" WHERE "public"."User"."id" = $1 OFFSET $2
+[db]    params: [1,"0"]
+[db]  SELECT … FROM "public"."Work" WHERE ("public"."Work"."id" = $1 AND 1=1) LIMIT $2 OFFSET $3
+[db]    params: [7,"1","0"]
+[db]  SELECT … FROM "public"."User" WHERE "public"."User"."id" = $1 OFFSET $2
+[db]    params: [1,"0"]
+[db]  SELECT … FROM "public"."Comment" WHERE "public"."Comment"."workId" = $1 ORDER BY "public"."Comment"."createdAt" ASC OFFSET $2
+[db]    params: [7,"0"]
+<span class="y">[app] 0:16:57 GET /works/7 → 200（sakura）</span></pre></div>
+
+    <h3>記録3：DBの中身（Prisma Studio）</h3>
+    <p>ブラウザで <code>http://localhost:5555</code> を開き、左の一覧から表を選んだところです。列は一部だけ載せています。</p>
+    <p class="aside">Work の表</p>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>id</th><th>authorId</th><th>status</th><th>title</th></tr>
+        <tr><td>1</td><td>1</td><td>PUBLISHED</td><td>杉の端材でつくるスツール</td></tr>
+        <tr><td>2</td><td>1</td><td>PUBLISHED</td><td>ペンダントライト 'ひかり'</td></tr>
+        <tr><td>3</td><td>1</td><td>DRAFT</td><td>【下書き】作品展の新作（まだ内緒）</td></tr>
+        <tr><td>4</td><td>2</td><td>PUBLISHED</td><td>神山の朝を撮った写真集</td></tr>
+        <tr><td>5</td><td>2</td><td>DRAFT</td><td>【下書き】卒業制作のアイデアメモ</td></tr>
+        <tr><td>6</td><td>3</td><td>PUBLISHED</td><td>鮎喰川の水音でつくった電子音楽</td></tr>
+        <tr><td>7</td><td>1</td><td>PUBLISHED</td><td>竹ひごのモビール</td></tr>
+      </table>
+    </div>
+    <p class="aside">Session の表</p>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>id</th><th>expiresAt</th><th>userId</th></tr>
+        <tr><td><code>a3961eae88ddaa19f87e328ded147ffda15d70ce12b6c9a2f2040737aa86917a</code></td><td>2026-12-15T15:16:55.844Z</td><td>1</td></tr>
+      </table>
+    </div>
+    <p class="aside">User の表（passwordHash は長いので途中まで）</p>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th>id</th><th>loginId</th><th>passwordHash</th></tr>
+        <tr><td>1</td><td>sakura</td><td><code>$2b$10$lzq3SW40RQuy7…</code></td></tr>
+        <tr><td>2</td><td>ren</td><td><code>$2b$10$EgI0t/2i/qxFv…</code></td></tr>
+        <tr><td>3</td><td>hana</td><td><code>$2b$10$TYigV/yV1/T2r…</code></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>記録を、1の図に当てはめる</h3>
+  <div class="tbl-wrap">
+    <table class="form">
+      <tr><th>記録</th><th>図のどこで見える記録か</th></tr>
+      <tr><td>記録1（Network タブ）</td><td><select name="r1Where"><option value="">選ぶ</option><option>ブラウザ</option><option>Webサーバー</option><option>DB</option></select></td></tr>
+      <tr><td>記録2（ターミナル）</td><td><select name="r2Where"><option value="">選ぶ</option><option>ブラウザ</option><option>Webサーバー</option><option>DB</option></select></td></tr>
+      <tr><td>記録3（Prisma Studio）</td><td><select name="r3Where"><option value="">選ぶ</option><option>ブラウザ</option><option>Webサーバー</option><option>DB</option></select></td></tr>
+    </table>
+  </div>
+
+  <h3>記録を読んで答える</h3>
+  <label class="field"><span class="lbl">(1) 記録1のリクエストには、投稿した人の名前もIDも書いてありません。それなのに、DBには authorId が 1 で保存されています。サーバーは、どの情報から「さくらさんの投稿だ」と判断したでしょうか。記録2のどの行が根拠かも書いてください。</span><textarea name="q1Who"></textarea></label>
+  <label class="field"><span class="lbl">(2) 投稿のあと、ブラウザは Webサーバーに何回リクエストを送ったでしょうか。記録1と記録2の両方から数えてください。</span><textarea name="q2Count"></textarea></label>
+  <label class="field"><span class="lbl">(3) 予想（1の図）と違っていたところ</span><textarea name="q3Diff"></textarea></label>
+
+  <!-- ===== 3 ===== -->
+  <h2 data-md="3. 誰が、どこを見られる？"><span class="no">3</span>誰が、どこを見られる？<span class="when">午前</span></h2>
+  <p>記録1〜3と、先生の画面のデモから分かる範囲で埋めてください。「○」「×」と、どこで見られるか（Cookie、DB、ログなど）を書きます。分からないものは「？」で大丈夫です。</p>
+  <p class="note soft">今日は「見えてよいか」ではなく、「実際に見られるか」を埋めます。</p>
+  <div class="tbl-wrap">
+    <table class="form">
+      <tr><th>情報</th><th>本人のブラウザ</th><th>他の利用者</th><th>サーバーの管理者<br>（サーバー・DB・ログ）</th></tr>
+      <tr><td>公開した作品</td><td><input type="text" name="t3PubSelf"></td><td><input type="text" name="t3PubOther"></td><td><input type="text" name="t3PubAdmin"></td></tr>
+      <tr><td>下書きの作品</td><td><input type="text" name="t3DraftSelf"></td><td><input type="text" name="t3DraftOther"></td><td><input type="text" name="t3DraftAdmin"></td></tr>
+      <tr><td>パスワード</td><td><input type="text" name="t3PwSelf"></td><td><input type="text" name="t3PwOther"></td><td><input type="text" name="t3PwAdmin"></td></tr>
+      <tr><td>セッションID</td><td><input type="text" name="t3SidSelf"></td><td><input type="text" name="t3SidOther"></td><td><input type="text" name="t3SidAdmin"></td></tr>
+      <tr><td>通知サービスの鍵</td><td><input type="text" name="t3KeySelf"></td><td><input type="text" name="t3KeyOther"></td><td><input type="text" name="t3KeyAdmin"></td></tr>
+    </table>
+  </div>
+
+  <!-- ===== 4 ===== -->
+  <h2 data-md="4. この被害は、C・I・Aのどれ？"><span class="no">4</span>この被害は、C・I・Aのどれ？<span class="when">午前</span></h2>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>記号</th><th>意味</th></tr>
+      <tr><td>C 機密性</td><td>見せるつもりのない人に、<b>読まれる</b></td></tr>
+      <tr><td>I 完全性</td><td>本人以外に、<b>書き換えられる</b></td></tr>
+      <tr><td>A 可用性</td><td>使いたいときに、<b>開けない</b></td></tr>
+    </table>
+  </div>
+  <p>1つに決まらないものは、理由を書いて2つ選んでかまいません。</p>
+  <div class="tbl-wrap">
+    <table class="form">
+      <tr><th>#</th><th>被害</th><th>C・I・A</th><th>理由（1行）</th></tr>
+      <tr><td class="num">1</td><td>まだ内緒の下書きを、他の学生に読まれた</td><td class="cia"><label><input type="checkbox" name="c1C" value="C">C</label><label><input type="checkbox" name="c1I" value="I">I</label><label><input type="checkbox" name="c1A" value="A">A</label></td><td><input type="text" name="c1Why"></td></tr>
+      <tr><td class="num">2</td><td>自分の作品の本文を、別の人に書き換えられた</td><td class="cia"><label><input type="checkbox" name="c2C" value="C">C</label><label><input type="checkbox" name="c2I" value="I">I</label><label><input type="checkbox" name="c2A" value="A">A</label></td><td><input type="text" name="c2Why"></td></tr>
+      <tr><td class="num">3</td><td>作品展の当日、アプリが落ちて作品が開けない</td><td class="cia"><label><input type="checkbox" name="c3C" value="C">C</label><label><input type="checkbox" name="c3I" value="I">I</label><label><input type="checkbox" name="c3A" value="A">A</label></td><td><input type="text" name="c3Why"></td></tr>
+      <tr><td class="num">4</td><td>通知先のメールアドレスを、勝手に変えられた</td><td class="cia"><label><input type="checkbox" name="c4C" value="C">C</label><label><input type="checkbox" name="c4I" value="I">I</label><label><input type="checkbox" name="c4A" value="A">A</label></td><td><input type="text" name="c4Why"></td></tr>
+      <tr><td class="num">5</td><td>全員のパスワードのハッシュが、ネットに流出した</td><td class="cia"><label><input type="checkbox" name="c5C" value="C">C</label><label><input type="checkbox" name="c5I" value="I">I</label><label><input type="checkbox" name="c5A" value="A">A</label></td><td><input type="text" name="c5Why"></td></tr>
+      <tr><td class="num">6</td><td>誰かが大量の投稿を送りつけて、アプリが重くて使えない</td><td class="cia"><label><input type="checkbox" name="c6C" value="C">C</label><label><input type="checkbox" name="c6I" value="I">I</label><label><input type="checkbox" name="c6A" value="A">A</label></td><td><input type="text" name="c6Why"></td></tr>
+      <tr><td class="num">7</td><td>作品展の前日に、DBの作品が全部消えた</td><td class="cia"><label><input type="checkbox" name="c7C" value="C">C</label><label><input type="checkbox" name="c7I" value="I">I</label><label><input type="checkbox" name="c7A" value="A">A</label></td><td><input type="text" name="c7Why"></td></tr>
+      <tr><td class="num">8</td><td>他人のセッションIDを使って、その人の名前でコメントを書かれた</td><td class="cia"><label><input type="checkbox" name="c8C" value="C">C</label><label><input type="checkbox" name="c8I" value="I">I</label><label><input type="checkbox" name="c8A" value="A">A</label></td><td><input type="text" name="c8Why"></td></tr>
+    </table>
+  </div>
+
+  <!-- ===== 5 ===== -->
+  <h2 data-md="5. 午前の記録を、自分の画面で確かめる"><span class="no">5</span>午前の記録を、自分の画面で確かめる<span class="when">午後</span></h2>
+  <p>自分のPCで教材を起動し、<code>sakura</code> でログインして作品を1件投稿してください（<a href="handson.html#s1">午後の手順書 1</a>）。午前の記録と同じものが見えたら ✓ を付けます。</p>
+  <ul class="checks">
+    <li><label><input type="checkbox" name="k1">記録1：Network タブで POST /works（302）と、続く GET /works/…（200）が見えた。Cookie: sid=… が付いていた</label></li>
+    <li><label><input type="checkbox" name="k2">記録2：Webサーバーのターミナルに、Session を探す SQL と INSERT INTO "Work" が出た</label></li>
+    <li><label><input type="checkbox" name="k3">記録3：Prisma Studio で、投稿した作品が Work の表に入っていた</label></li>
+  </ul>
+  <label class="field"><span class="lbl">自分の画面の sid の値は、午前の記録と同じでしたか、違いましたか。違った理由も考えて書いてください。</span><textarea name="k4Sid"></textarea></label>
+
+  <!-- ===== 6 ===== -->
+  <h2 data-md="6. この設定値は、ページに書き出してよい？"><span class="no">6</span>この設定値は、ページに書き出してよい？<span class="when">午後</span></h2>
+  <p><a href="handson.html#s3">午後の手順書 3</a> で、配布物に紛れたダミーの鍵を探したあとに埋めてください。</p>
+  <p>どれも <code>compose.yaml</code> に書いてある、サーバー（コンテナ）の環境変数です。環境変数のままならブラウザには届きませんが、テンプレートでページに書き出すと、誰にでも配られます。「知られたら、誰が何をできるか」で考えてください。</p>
+  <div class="tbl-wrap">
+    <table class="form">
+      <tr><th>設定値</th><th>判断</th><th>知られたら、誰が何をできるか</th><th>week01で<br>書き出し中</th></tr>
+      <tr><td><code>APP_TITLE</code><br><span class="aside">アプリ名</span></td><td><select name="s6Title"><option value="">選ぶ</option><option>書き出してよい</option><option>サーバーだけ</option></select></td><td><textarea name="s6TitleWhy"></textarea></td><td><input type="checkbox" name="s6TitleOut" value="○" data-md="○"></td></tr>
+      <tr><td><code>NOTIFY_PUBLIC_URL</code><br><span class="aside">ブラウザから見た通知サービスのURL</span></td><td><select name="s6Public"><option value="">選ぶ</option><option>書き出してよい</option><option>サーバーだけ</option></select></td><td><textarea name="s6PublicWhy"></textarea></td><td><input type="checkbox" name="s6PublicOut" value="○" data-md="○"></td></tr>
+      <tr><td><code>NOTIFY_URL</code><br><span class="aside">サーバーから見た通知サービスのURL</span></td><td><select name="s6Url"><option value="">選ぶ</option><option>書き出してよい</option><option>サーバーだけ</option></select></td><td><textarea name="s6UrlWhy"></textarea></td><td><input type="checkbox" name="s6UrlOut" value="○" data-md="○"></td></tr>
+      <tr><td><code>NOTIFY_API_KEY</code><br><span class="aside">通知の鍵</span></td><td><select name="s6Key"><option value="">選ぶ</option><option>書き出してよい</option><option>サーバーだけ</option></select></td><td><textarea name="s6KeyWhy"></textarea></td><td><input type="checkbox" name="s6KeyOut" value="○" data-md="○"></td></tr>
+      <tr><td><code>DATABASE_URL</code><br><span class="aside">DBの接続先とパスワード</span></td><td><select name="s6Db"><option value="">選ぶ</option><option>書き出してよい</option><option>サーバーだけ</option></select></td><td><textarea name="s6DbWhy"></textarea></td><td><input type="checkbox" name="s6DbOut" value="○" data-md="○"></td></tr>
+      <tr><td><code>POSTGRES_PASSWORD</code><br><span class="aside">DBのパスワード</span></td><td><select name="s6Pg"><option value="">選ぶ</option><option>書き出してよい</option><option>サーバーだけ</option></select></td><td><textarea name="s6PgWhy"></textarea></td><td><input type="checkbox" name="s6PgOut" value="○" data-md="○"></td></tr>
+    </table>
+  </div>
+  <p class="aside">右端の列は、<code>app/lib/config.js</code> を見て、実際にページに書き出されているものに ✓ を付けてください。</p>
+
+  <footer class="pagefoot">
+    ＃ 教材の中の鍵とパスワードは、すべて教材用の架空のものです。教材環境の外では使えません。
+  </footer>
+</main>
+
+<dialog class="export">
+  <h2>Markdown に書き出す</h2>
+  <p>この内容を提出してください。コピーして貼り付けるか、ファイルに保存します。</p>
+  <textarea readonly></textarea>
+  <div class="row">
+    <span class="saved" data-note></span>
+    <button type="button" class="btn" data-action="download-md">ファイルに保存</button>
+    <button type="button" class="btn primary" data-action="copy-md">コピー</button>
+    <button type="button" class="btn quiet" data-action="close">閉じる</button>
+  </div>
+</dialog>
+
+</body>
+</html>
